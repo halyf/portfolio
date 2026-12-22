@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoolTrack 3D – Oficina em Tempo Real</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#e8ecef;
+  --ink:#0f172a;
+  --mut:#64748b;
+  --line:#e2e8f0;
+  --acc:#2563eb;
+  --floor:#c9ced3;
+  --lb-scale:1;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+body{height:100%;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0}
+#cv canvas{display:block;outline:0}
+#lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+/* ===== Labels 3D — branco padrão, verde só quando selecionado ===== */
+.lb{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  padding:8px 16px;
+  border-radius:6px;
+  font-size:calc(1.05rem * var(--lb-scale, 1));
+  font-weight:700;
+  white-space:nowrap;
+  background:#ffffff;
+  color:#0f172a;
+  border:2px solid #e2e8f0;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+  transform:translate(-50%,-100%);
+  pointer-events:auto;
+  cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s;
+  z-index:10;
+}
+.lb:hover{border-color:#cbd5e1}
+.lb .lb-logo{
+  height:calc(1.9rem * var(--lb-scale, 1));
+  width:calc(1.9rem * var(--lb-scale, 1));
+  object-fit:contain;
+  background:#fff;
+  border-radius:5px;
+  padding:2px;
+  margin-right:10px;
+  flex:none;
+}
+.sb.has-logo{background:#fff !important;border:1px solid var(--line);padding:4px}
+.sb.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.lb.on{
+  background:#16a34a;
+  color:#ffffff;
+  border-color:#16a34a;
+  box-shadow:0 4px 16px rgba(22,163,74,.35);
+  z-index:100;
+}
+
+/* ===== KPI cards — limpos, brancos ===== */
+.kpis{
+  position:absolute;
+  top:20px;left:20px;
+  display:flex;gap:10px;
+  z-index:10;
+  flex-wrap:wrap;
+  max-width:calc(100% - 500px);
+}
+.kpi{
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px 16px;
+  min-width:112px;
+  box-shadow:0 2px 6px rgba(0,0,0,.06);
+}
+.kpi p{
+  font-size:.72rem;
+  color:var(--mut);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  white-space:nowrap;
+}
+.kpi h3{
+  font-size:1.7rem;
+  font-weight:700;
+  margin-top:4px;
+  letter-spacing:-.5px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.kpi.money h3{font-size:1.1rem;letter-spacing:-.3px}
+
+/* ===== Sidebar — card limpo ===== */
+.side{
+  position:absolute;
+  top:24px;right:24px;
+  width:460px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:24px;
+  box-shadow:0 6px 24px rgba(0,0,0,.08);
+  z-index:10;
+}
+.sh{display:flex;gap:16px;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.sb{
+  width:56px;height:56px;
+  border-radius:8px;
+  display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:1.15rem;
+  text-align:center;line-height:1.1;
+  flex:none;
+}
+.sh h2{font-size:1.5rem;font-weight:700;margin-top:2px;color:var(--ink)}
+.sh p{font-size:.95rem;color:var(--mut);margin-top:2px;font-weight:500}
+
+.order-box{
+  margin-top:14px;
+  padding:10px 14px;
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:6px;
+  font-size:1rem;
+  font-weight:600;
+  color:var(--ink);
+  text-align:center;
+}
+.order-box span{color:var(--ink);font-weight:800}
+
+/* Badge neutro */
+.prazo-badge{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  margin-top:12px;
+  padding:9px 16px;
+  border-radius:6px;
+  font-size:.85rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  width:100%;
+  background:#f8fafc;
+  color:var(--mut);
+  border:1px solid var(--line);
+}
+
+.details-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-top:20px;
+  padding-top:20px;
+  border-top:1px solid var(--line);
+}
+.detail-item{display:flex;flex-direction:column;gap:6px}
+.detail-item span{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.detail-item b{font-size:1.15rem;color:var(--ink);font-weight:700}
+
+/* Requisições */
+.req-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.req-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;
+  font-size:.85rem;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--mut);
+  font-weight:700;
+}
+.req-badge{
+  padding:3px 10px;
+  border-radius:99px;
+  font-size:.78rem;
+  font-weight:700;
+  background:#f1f5f9;
+  color:var(--mut);
+  border:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+}
+.req-list{
+  max-height:240px;
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;
+  padding-right:4px;
+  scroll-behavior:smooth;
+}
+.req-list::-webkit-scrollbar{width:6px}
+.req-list::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.req-item{
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-left:3px solid #cbd5e1;
+  border-radius:4px;
+  padding:8px 10px;
+}
+.req-item.pendente{border-left-color:#f59e0b}
+.req-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px}
+.req-reserva{font-weight:700;color:var(--ink);font-size:.9rem}
+.req-qtd{font-weight:600;color:var(--mut);background:#f1f5f9;padding:1px 8px;border-radius:4px;font-size:.72rem;white-space:nowrap}
+.req-material{color:var(--ink);font-weight:600;font-size:.85rem;line-height:1.25;margin-bottom:4px;word-break:break-word}
+.req-row3{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:.7rem;letter-spacing:.3px;text-transform:uppercase}
+.req-empty{color:var(--mut);font-size:.85rem;font-style:italic;text-align:center;padding:12px 0}
+.req-status{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.68rem;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+  padding:2px 8px;border-radius:99px;
+  white-space:nowrap;
+  background:#f1f5f9;color:var(--mut);
+}
+.req-status::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:#cbd5e1}
+.req-status.ok{background:#f0fdf4;color:#15803d}
+.req-status.ok::before{background:#22c55e}
+.req-status.wait{background:#fffbeb;color:#b45309}
+.req-status.wait::before{background:#f59e0b}
+
+/* ===== Barra de progresso minimalista ===== */
+.bar{
+  position:absolute;
+  left:50%;
+  bottom:20px;
+  transform:translateX(-50%);
+  z-index:10;
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  padding:0;
+}
+.bar h4{display:none}
+.tl{display:flex;gap:10px;align-items:stretch}
+.st{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  flex:none;
+  min-width:96px;
+  padding:12px 16px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,.06);
+  text-align:center;
+  cursor:pointer;
+  color:var(--mut);
+  font-size:.72rem;
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:.3px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.st:hover{border-color:var(--acc)}
+.st.a{border-color:var(--acc);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.st i{
+  display:block;
+  font-style:normal;
+  font-size:1.5rem;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1;
+}
+.st:hover i{color:var(--acc)}
+.ln{display:none}
+
+.flow-parts-alert{display:none !important}
+
+/* ===== Avisos ===== */
+#offline-warning{
+  display:none;
+  position:absolute;
+  top:20px;left:50%;
+  transform:translateX(-50%);
+  background:#ef4444;color:white;
+  padding:10px 24px;
+  border-radius:99px;
+  font-weight:700;font-size:1rem;
+  z-index:100;
+  box-shadow:0 6px 20px rgba(239,68,68,.5);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%{opacity:.8}50%{opacity:1}100%{opacity:.8}}
+
+.hint{
+  position:absolute;
+  left:50%;bottom:110px;
+  transform:translateX(-50%);
+  font-size:.85rem;
+  color:#fff;
+  background:rgba(15,23,42,.72);
+  padding:8px 20px;
+  border-radius:99px;
+  pointer-events:none;
+  z-index:9;
+  animation:f 5s forwards;
+}
+@keyframes f{0%,70%{opacity:1}100%{opacity:0}}
+
+/* ===== Responsivo ===== */
+@media(max-width:1400px){
+  .kpis{max-width:calc(100% - 500px)}
+  .kpi{min-width:100px;padding:10px 12px}
+  .kpi h3{font-size:1.4rem}
+  .kpi.money{min-width:120px}
+  .kpi.money h3{font-size:.95rem}
+}
+@media(max-width:900px){
+  .side{display:none}
+  .kpis{right:12px;left:12px;max-width:none;top:12px}
+  .kpi{flex:0 1 auto;min-width:96px}
+  .kpi:nth-child(n+5){display:none}
+  .bar{bottom:18px}
+}
+@media(max-width:1100px){
+  .side{top:80px;bottom:auto;left:auto;right:12px;width:310px;padding:14px}
+  .details-grid{gap:10px;margin-top:12px;padding-top:12px}
+  .req-list{max-height:120px}
+  .bar{bottom:16px}
+  .tl{gap:8px}
+  .st{min-width:72px;padding:10px 12px;font-size:.65rem}
+  .st i{font-size:1.2rem}
+  .hint{display:none}
+  .kpis{flex-wrap:wrap;right:auto;gap:6px;max-width:calc(100% - 340px);left:12px;top:12px}
+  .kpi{flex:1;min-width:110px;padding:10px 12px}
+  .kpi h3{font-size:1.3rem}
+  .kpi.money{min-width:130px}
+  .kpi.money h3{font-size:.95rem}
+}
+
+/* ===== Debug panel ===== */
+#dp-toggle{
+  position:fixed;right:20px;bottom:20px;
+  z-index:9999;width:44px;height:44px;
+  border-radius:50%;border:none;
+  background:#0f172a;color:#fff;font-size:18px;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+  transition:transform .2s, background .2s;
+  display:grid;place-items:center;
+}
+#dp-toggle:hover{transform:scale(1.08) rotate(45deg);background:#1e293b}
+#dp-panel{
+  position:fixed;right:20px;bottom:76px;
+  width:340px;max-height:75vh;overflow-y:auto;
+  background:#0f172a;color:#e2e8f0;
+  border-radius:14px;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);
+  z-index:9998;display:none;font-size:13px;
+}
+#dp-panel.open{display:block}
+#dp-panel header{
+  padding:14px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex;justify-content:space-between;align-items:center;
+  font-weight:700;position:sticky;top:0;background:#0f172a;z-index:1;
+  font-size:14px;letter-spacing:.5px;
+}
+#dp-panel header button{background:transparent;border:none;color:#94a3b8;font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+#dp-panel header button:hover{color:#fff}
+#dp-body{padding:10px 16px 16px}
+.dp-section{margin-top:14px}
+.dp-section h4{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#64748b;margin:0 0 8px;font-weight:700}
+.dp-item{margin-bottom:11px}
+.dp-item label{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:5px;color:#cbd5e1;gap:8px}
+.dp-item label b{color:#60a5fa;font-weight:700;font-variant-numeric:tabular-nums;font-size:11px}
+.dp-item input[type="range"]{width:100%;accent-color:#3b82f6;height:4px;cursor:pointer}
+.dp-rebuild-badge{display:inline-block;font-size:9px;color:#f59e0b;background:rgba(245,158,11,.15);padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>window.EMBEDDED_PAINEL_DATA={"atualizado_em":"09:08:39","cache_em":null,"colunas":[{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":449,"equipamento":"GEBRA15511","fonte":"#FFFFFF","id":"TRIAGEM-GEBRA15511","marca":"COCA-COLA","modelo":"VB43","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 01","status_final":"TRIAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":284,"equipamento":"GEBRA27064","fonte":"#FFFFFF","id":"TRIAGEM-GEBRA27064","marca":"COCA-COLA","modelo":"VB43","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 09","status_final":"TRIAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":262,"equipamento":"GEBRA29915","fonte":"#FFFFFF","id":"TRIAGEM-GEBRA29915","marca":"COCA-COLA","modelo":"VB43","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 09","status_final":"TRIAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":180,"equipamento":"GEBRA32460","fonte":"#FFFFFF","id":"TRIAGEM-GEBRA32460","marca":"COCA-COLA","modelo":"VB18","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 06","status_final":"TRIAGEM","total_requisicoes":0}],"etapa":"TRIAGEM","total":4},{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":259,"equipamento":"GEBRA25956","fonte":"#FFFFFF","id":"LAVAGEM-GEBRA25956","marca":"COCA-COLA","modelo":"VB43","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 07","status_final":"LAVAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA32249","fonte":"#FFFFFF","id":"LAVAGEM-GEBRA32249","marca":"COCA-COLA","modelo":"VB18","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 07","status_final":"LAVAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":11,"equipamento":"GEBRA39027","fonte":"#FFFFFF","id":"LAVAGEM-GEBRA39027","marca":"COCA-COLA","modelo":"VR08","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 07","status_final":"LAVAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA44634","fonte":"#FFFFFF","id":"LAVAGEM-GEBRA44634","marca":"COCA-COLA","modelo":"VB32","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 07","status_final":"LAVAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"ATRASADA","atrasada":true,"cor":"000000","custo":"R$ 0,00","dias_uteis_aberto":12,"equipamento":"GEBRA51018","fonte":"#FFFFFF","id":"LAVAGEM-GEBRA51018","marca":"MONSTER","modelo":"GLTF075","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 07","status_final":"LAVAGEM","total_requisicoes":0}],"etapa":"LAVAGEM","total":5},{"cards":[{"aguardando_inicio":true,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"MGBRA00029","fonte":"#FFFFFF","id":"REFRIGERAÇÃO-MGBRA00029","marca":"COCA-COLA","modelo":"MAQ GELO","ordem":"540000122970","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 10","status_final":"REFRIGERAÇÃO","total_requisicoes":0},{"aguardando_inicio":true,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"MGBRA00046","fonte":"#FFFFFF","id":"REFRIGERAÇÃO-MGBRA00046","marca":"COCA-COLA","modelo":"MAQ GELO","ordem":"540000122970","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 10","status_final":"REFRIGERAÇÃO","total_requisicoes":0}],"etapa":"REFRIGERAÇÃO","total":2},{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":274,"equipamento":"GEBRA31306","fonte":"#FFFFFF","id":"MONTAGEM-GEBRA31306","marca":"COCA-COLA","modelo":"VB43","ordem":"540000112133","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"MONTAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA33351","fonte":"#FFFFFF","id":"MONTAGEM-GEBRA33351","marca":"COCA-COLA","modelo":"VR08","ordem":"540000122978","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"MONTAGEM","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA36364","fonte":"#FFFFFF","id":"MONTAGEM-GEBRA36364","marca":"COCA-COLA","modelo":"VB43","ordem":"540000122976","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"MONTAGEM","total_requisicoes":0}],"etapa":"MONTAGEM","total":3},{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA39976","fonte":"#FFFFFF","id":"PINTURA-GEBRA39976","marca":"COCA-COLA","modelo":"VB43","ordem":"540000122980","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 11","status_final":"PINTURA","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA40997","fonte":"#FFFFFF","id":"PINTURA-GEBRA40997","marca":"COCA-COLA","modelo":"VB43","ordem":"540000122981","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 11","status_final":"PINTURA","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#000000","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA43033","fonte":"#FFFFFF","id":"PINTURA-GEBRA43033","marca":"EISENBAHN","modelo":"VN28","ordem":"540000122975","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"PINTURA","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"AGUARDANDO INÍCIO","atrasada":false,"cor":"#E30613","custo":"R$ 168.79","dias_uteis_aberto":1,"equipamento":"GEBRA43749","fonte":"#FFFFFF","id":"PINTURA-GEBRA43749","marca":"AMSTEL","modelo":"VN50","ordem":"540000122974","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 04","status_final":"PINTURA","total_requisicoes":0}],"etapa":"PINTURA","total":4},{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":true,"alerta":"AGUARDANDO LIBERAÇÃO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA44287","fonte":"#FFFFFF","id":"AGUARDANDO LIBERAÇÃO-GEBRA44287","marca":"COCA-COLA","modelo":"VB43","ordem":"540000122947","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 04","status_final":"AGUARDANDO LIBERAÇÃO","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":true,"alerta":"AGUARDANDO LIBERAÇÃO","atrasada":false,"cor":"#000000","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA45537","fonte":"#FFFFFF","id":"AGUARDANDO LIBERAÇÃO-GEBRA45537","marca":"MONSTER","modelo":"VB18","ordem":"540000122948","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 11","status_final":"AGUARDANDO LIBERAÇÃO","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":true,"alerta":"AGUARDANDO LIBERAÇÃO","atrasada":false,"cor":"#000000","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA45544","fonte":"#FFFFFF","id":"AGUARDANDO LIBERAÇÃO-GEBRA45544","marca":"MONSTER","modelo":"EVC07","ordem":"540000122977","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"AGUARDANDO LIBERAÇÃO","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":true,"alerta":"AGUARDANDO LIBERAÇÃO","atrasada":false,"cor":"#E30613","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA54623","fonte":"#FFFFFF","id":"AGUARDANDO LIBERAÇÃO-GEBRA54623","marca":"AMSTEL","modelo":"VN50","ordem":"540000122951","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"AGUARDANDO LIBERAÇÃO","total_requisicoes":0}],"etapa":"AGUARDANDO LIBERAÇÃO","total":4},{"cards":[{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"FINALIZADO","atrasada":false,"cor":"#000000","custo":"R$ 0,00","dias_uteis_aberto":1,"equipamento":"GEBRA55664","fonte":"#FFFFFF","id":"FINALIZADOS-GEBRA55664","marca":"MONSTER","modelo":"VB21","ordem":"540000122979","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 11","status_final":"FINALIZADOS","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"FINALIZADO","atrasada":false,"cor":"#E4002B","custo":"R$ 94.79","dias_uteis_aberto":2,"equipamento":"GEBRA39683","fonte":"#FFFFFF","id":"FINALIZADOS-GEBRA39683","marca":"COCA-COLA","modelo":"VB18","ordem":"540000122938","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"FINALIZADOS","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"FINALIZADO","atrasada":false,"cor":"#E4002B","custo":"R$ 100.26","dias_uteis_aberto":2,"equipamento":"GEBRA45514","fonte":"#FFFFFF","id":"FINALIZADOS-GEBRA45514","marca":"COCA-COLA","modelo":"VB18","ordem":"540000122950","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"FINALIZADOS","total_requisicoes":0},{"aguardando_inicio":false,"aguardando_liberacao":false,"alerta":"FINALIZADO","atrasada":false,"cor":"#E4002B","custo":"R$ 0,00","dias_uteis_aberto":2,"equipamento":"GEBRA52240","fonte":"#FFFFFF","id":"FINALIZADOS-GEBRA52240","marca":"COCA-COLA","modelo":"VB32","ordem":"540000122939","requisicoes":[],"requisicoes_pendentes":0,"responsavel":"Técnico 03","status_final":"FINALIZADOS","total_requisicoes":0}],"etapa":"FINALIZADOS","total":4}],"dias_visiveis":3,"intervalo_ms":10000,"metricas":{"dias_uteis_restantes":10,"meta_diaria":7,"meta_mensal":220,"percentual":69.1,"total_mes":152},"online":true,"sla_dias_uteis":3,"usando_cache":false};</script>
+</head>
+<body>
+<div id="stage">
+  <div id="cv"></div><div id="lab"></div>
+  <div id="offline-warning">Sem conexão com o SAP</div>
+
+  <div class="kpis">
+    <div class="kpi"><p>Meta Mensal</p><h3 id="kpi-meta-mensal">220</h3></div>
+    <div class="kpi"><p>Total Mês</p><h3 id="kpi-total-mes">0</h3></div>
+    <div class="kpi"><p>Meta Diária</p><h3 id="kpi-meta-diaria">0</h3></div>
+    <div class="kpi"><p>% Atingimento</p><h3 id="kpi-percentual">0%</h3></div>
+    <div class="kpi"><p>Em Manutenção</p><h3 id="kpi-total">0</h3></div>
+    <div class="kpi"><p>Atual</p><h3 id="kpi-atual">0</h3></div>
+    <div class="kpi"><p>Faltante</p><h3 id="kpi-faltante">0</h3></div>
+    <div class="kpi money"><p>Custo Total</p><h3 id="kpi-custo-total">R$ 0,00</h3></div>
+    <div class="kpi money"><p>Custo Médio</p><h3 id="kpi-custo-medio">R$ 0,00</h3></div>
+  </div>
+
+  <div class="side" id="side">
+    <div class="sh">
+      <div class="sb" id="sb">CC</div>
+      <div>
+        <div style="font-size:.8rem;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;" id="brand-name">CARREGANDO...</div>
+        <h2 id="t">---</h2>
+        <p id="sub">Aguardando dados da API</p>
+      </div>
+    </div>
+    <div class="order-box">Ordem - <span id="ordem-val">---</span></div>
+    <div id="prazo-badge" class="prazo-badge">—</div>
+    <div class="details-grid">
+      <div class="detail-item"><span>Modelo</span><b id="model">---</b></div>
+      <div class="detail-item"><span>Técnico resp.</span><b id="te">---</b></div>
+      <div class="detail-item"><span>Localização</span><b id="lo">---</b></div>
+      <div class="detail-item"><span>Custo</span><b id="cost">---</b></div>
+    </div>
+
+    <div id="req-section" class="req-section">
+      <div class="req-header">
+        <span>Requisições de Peças</span>
+        <span id="req-count" class="req-badge">0</span>
+      </div>
+      <div id="req-list" class="req-list"></div>
+    </div>
+  </div>
+
+  <div class="hint">Arraste para girar · role para aproximar · setas ← → para navegar · H abre ajustes</div>
+
+  <div class="bar">
+    <div class="tl" id="tl"></div>
+  </div>
+</div>
+
+<button id="dp-toggle" title="Ajustes (H)">⚙</button>
+<aside id="dp-panel">
+  <header><span>Ajustes em Tempo Real</span><button id="dp-close" title="Fechar">×</button></header>
+  <div id="dp-body"></div>
+</aside>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const $=id=>document.getElementById(id);
+
+/* ===== Logos das marcas =====
+   Arquivos em  frontend/logo/<slug>.png  (slug = nome da marca sem acento, minúsculo, "_" no lugar de símbolos)
+   Ex.: "COCA-COLA" -> logo/coca_cola.png | "BAVÁRIA" -> logo/bavaria.png | "JACK’N COKE" -> logo/jack_n_coke.png */
+const LOGO_DIR = 'logo/';
+function brandSlug(name){
+  return String(name || 'generico')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'generico';
+}
+function brandLogoUrl(name){ return LOGO_DIR + brandSlug(name) + '.png'; }
+function makeLogoImg(name, cls){
+  const img = document.createElement('img');
+  if(cls) img.className = cls;
+  img.alt = name || '';
+  img.decoding = 'async';
+  img.src = brandLogoUrl(name);
+  return img;
+}
+
+const CONFIG = {
+  camera: {
+    fov: 58, minDistance: 72, maxDistance: 220,
+    maxPolarAngle: Math.PI/2 - 0.06, focusHeight: 0,
+    lerpTarget: 0.08, lerpPos: 0.06,
+    flyToSector: 130, flyToAsset: 85, sectorFocusDelay: 900,
+    autoRotateInterval: 10000, assetFocusDistance: 10,
+  },
+  layout: {
+    sectorWidth: 26, sectorDepth: 43, sectorSpacingX: 28,
+    sectorZ: 2, sectorCamHeight: 55, sectorCamOffsetZ: 105,
+    equipSpacingX: 5, equipSpacingZ: 7.5, equipCols: 5, equipRotationDeg: 22.5,
+  },
+  wall:   { width: 200, height: 15, depth: 0.5, y: 10, z: -24, plaqueHeight: 6 },
+  floor:  { width: 230, depth: 66, z: 7.5 },
+  bounds: { xMin: -105, xMax: 105, zMin: -26, zMax: 16, yMax: 14 },
+  perf:   { texQuality: 1, targetFPS: 60 },
+  brand:  { fontScale: 1.5 },
+  labels: { fridgeHeight: 6.5, tapHeight: 5.8, verticalStep: 0, heightOffset: 0, fontScale: 0.7 },
+};
+const DEFAULTS = JSON.parse(JSON.stringify(CONFIG));
+
+const SECTOR_KEYS = ['tri','lav','ref','mon','pin','lib','fim'];
+const SECTOR_META = {
+  tri:{n:"Triagem",           short:"TRIAGEM",     c:"#5a6b7b"},
+  lav:{n:"Lavagem",           short:"LAVAGEM",     c:"#1f5f9e"},
+  ref:{n:"Refrigeração",      short:"REFRIGERAÇÃO",c:"#0f6f8c"},
+  mon:{n:"Montagem",          short:"MONTAGEM",    c:"#b8730c"},
+  pin:{n:"Pintura",           short:"PINTURA",     c:"#b4501a"},
+  lib:{n:"Aguard. Liberação", short:"AGUARDANDO",  c:"#a8860f"},
+  fim:{n:"Finalizados",       short:"FINALIZADOS", c:"#2e7d46"},
+};
+function generateSectors(){
+  const {sectorWidth, sectorDepth, sectorSpacingX, sectorZ, sectorCamHeight, sectorCamOffsetZ} = CONFIG.layout;
+  const out = {};
+  SECTOR_KEYS.forEach((k, i) => {
+    const x = (i - (SECTOR_KEYS.length - 1) / 2) * sectorSpacingX;
+    out[k] = {
+      n: SECTOR_META[k].n, short: SECTOR_META[k].short, c: SECTOR_META[k].c,
+      p: [x, sectorZ], s: [sectorWidth, sectorDepth],
+      t: [x, 2, sectorZ], c2:[x, sectorCamHeight, sectorZ + sectorCamOffsetZ],
+    };
+  });
+  return out;
+}
+let SEC = generateSectors();
+
+const STAGE_MAP = {
+  "TRIAGEM":"tri","LAVAGEM":"lav","REFRIGERAÇÃO":"ref",
+  "MONTAGEM":"mon","PINTURA":"pin","AGUARDANDO LIBERAÇÃO":"lib","FINALIZADOS":"fim",
+};
+const STEPS = ["Triagem","Lavagem","Refrigeração","Montagem","Pintura","Aguard. Liberação","Finalizados"];
+
+let A = [];
+let counts = { tri:0, lav:0, ref:0, mon:0, pin:0, lib:0, fim:0 };
+let sceneGroup  = new THREE.Group();
+let staticGroup = new THREE.Group();
+let click = [];
+let sel;
+let cur = null;
+let curIndex = -1;
+let focusTimer = null;
+let lastColunas = null;
+let lastHash = "";
+
+const cv=$("cv"),lab=$("lab"),stage=$("stage");
+
+const renderer=new THREE.WebGLRenderer({
+  antialias:true, powerPreference:"high-performance", stencil:false,
+});
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=false;
+renderer.toneMapping=THREE.NoToneMapping;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+cv.appendChild(renderer.domElement);
+
+/* ===== Recuperação de perda de contexto WebGL (tela 3D cinza) =====
+   Quando o navegador/GPU derruba o contexto, o 3D fica cinza e só os cards HTML continuam.
+   Se o contexto não voltar sozinho em 3 s, recarrega a página (os dados vêm da API, nada se perde). */
+let ctxLostTimer = null, lastDraw = 0;
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  console.warn('[3D] contexto WebGL perdido — aguardando restauração…');
+  clearTimeout(ctxLostTimer);
+  ctxLostTimer = setTimeout(() => location.reload(), 3000);
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  console.info('[3D] contexto WebGL restaurado');
+  clearTimeout(ctxLostTimer); ctxLostTimer = null;
+  lastDraw = 0;
+});
+function checkGL(){
+  try{
+    if(renderer.getContext().isContextLost() && !ctxLostTimer){
+      ctxLostTimer = setTimeout(() => location.reload(), 3000);
+    }
+  }catch(_){}
+}
+setInterval(checkGL, 5000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ lastDraw = 0; checkGL(); } });
+
+const scene=new THREE.Scene();
+scene.add(sceneGroup);
+scene.add(staticGroup);
+scene.environment = null;
+
+const camera=new THREE.PerspectiveCamera(CONFIG.camera.fov,1,1,300);
+camera.position.set(0, CONFIG.camera.focusHeight + 55, 105);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0, 2, 2);
+controls.enableDamping=true;
+controls.dampingFactor=0.15;
+controls.maxPolarAngle=CONFIG.camera.maxPolarAngle;
+controls.minDistance=CONFIG.camera.minDistance;
+controls.maxDistance=CONFIG.camera.maxDistance;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xaab3bd, 1.7));
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const sun=new THREE.DirectionalLight(0xffffff, 2.1);
+sun.position.set(40,80,40);
+scene.add(sun);
+
+const floorMat=new THREE.MeshStandardMaterial({roughness:.85,metalness:.05});
+const wallMat=new THREE.MeshStandardMaterial({roughness:.85});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+scene.background=new THREE.Color(css("--bg"));
+scene.fog=new THREE.Fog(css("--bg"),140,300);
+floorMat.color.set(css("--floor"));
+wallMat.color.set("#ffffff");
+
+const S=(c,r=.5,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+const tex=(w,h,fn,q=CONFIG.perf.texQuality)=>{
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));
+  const ctx=c.getContext("2d");ctx.scale(q,q);
+  fn(ctx,w,h);
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=Math.min(2,renderer.capabilities.getMaxAnisotropy());
+  return t;
+};
+const mesh=(g,geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);g.add(o);return o};
+const B=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+
+function disposeGroup(g){
+  const cached = new Set();
+  Object.values(brandTextures).forEach(t => Object.values(t).forEach(x => cached.add(x)));
+  g.traverse(o => {
+    o.geometry?.dispose();
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if(!m) return;
+      if(m.map && !cached.has(m.map) && m !== floorMat && m !== wallMat) m.map.dispose();
+      if(m !== floorMat && m !== wallMat) m.dispose();
+    });
+  });
+  g.clear();
+}
+
+function buildStatic(){
+  disposeGroup(staticGroup);
+  const {width:FW, depth:FD, z:FZ} = CONFIG.floor, W = CONFIG.wall;
+
+  /* Piso geral */
+  if(!floorMat.map){
+    const t = tex(256, 256, (c,w,h) => {
+      c.fillStyle = "#e2e6ea"; c.fillRect(0,0,w,h);
+      for(let i=0;i<3500;i++){ const v = 210 + Math.random()*30|0; c.fillStyle = `rgba(${v},${v},${v+2},.5)`; c.fillRect(Math.random()*w, Math.random()*h, 2, 2); }
+      c.strokeStyle = "rgba(0,0,0,.12)"; c.lineWidth = 3; c.strokeRect(0,0,w,h);
+    }, 1);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; floorMat.map = t; floorMat.roughness = .7; floorMat.needsUpdate = true;
+  }
+  floorMat.map.repeat.set(FW/8, FD/8);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(FW, FD), floorMat);
+  floor.rotation.x = -Math.PI/2; floor.position.set(0, 0, FZ);
+  staticGroup.add(floor);
+
+  /* Parede */
+  if(!wallMat.map){
+    const t = tex(128, 256, (c,w,h) => {
+      const split = h*.35;
+      c.fillStyle = "#7a8289"; c.fillRect(0,0,w,h);
+      c.fillStyle = "#e8ecef"; c.fillRect(0,0,w,h-split);
+      for(let x=0;x<w;x+=32){
+        const gr = c.createLinearGradient(x,0,x+32,0);
+        gr.addColorStop(0,"rgba(255,255,255,.35)"); gr.addColorStop(.5,"rgba(0,0,0,0)"); gr.addColorStop(1,"rgba(0,0,0,.15)");
+        c.fillStyle = gr; c.fillRect(x,0,32,h);
+      }
+      c.fillStyle = "#5b636b"; c.fillRect(0,h-split-5,w,5);
+    }, 1);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; wallMat.map = t; wallMat.roughness = .8; wallMat.metalness = .1; wallMat.needsUpdate = true;
+  }
+  wallMat.map.repeat.set(W.width/4, 1);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(W.width, W.height, W.depth), wallMat);
+  wall.position.set(0, W.height/2, W.z); staticGroup.add(wall);
+
+  const dk = new THREE.MeshStandardMaterial({color:"#7a838b", roughness:.7, metalness:.25});
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W.width, 1, .7), dk); base.position.set(0, .5, W.z + .1); staticGroup.add(base);
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(W.width, .5, .9), dk); beam.position.set(0, W.height + .25, W.z); staticGroup.add(beam);
+
+  /* Sem faixa amarela de contenção */
+
+  /* Setores: placa + piso baked (sem bordas amarelas) */
+  SECTOR_KEYS.forEach((k, idx) => {
+    const z = SEC[k];
+    const pW = z.s[0], pH = W.plaqueHeight, pD = .3;
+
+    /* Placa mural com faixa na cor do setor (identidade) */
+    const baseMat = new THREE.MeshStandardMaterial({color:"#2a3038", roughness:.6, metalness:.3});
+    const frontTex = tex(768, 192, (c,w,h) => {
+      c.fillStyle = "#262c33"; c.fillRect(0,0,w,h);
+      c.fillStyle = z.c; c.fillRect(0,0,w,30);
+      c.fillStyle = z.c; c.fillRect(15,50,110,130);
+      c.fillStyle = "#ffffff"; c.font = "bold 100px Arial Black,Arial"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(String(idx+1), 70, 115);
+      let px = 80; c.font = `bold ${px}px Arial Black,Arial`;
+      while(c.measureText(z.short).width > 580 && px > 32){ px -= 4; c.font = `bold ${px}px Arial Black,Arial`; }
+      c.fillStyle = "#f3f4f6"; c.fillText(z.short, 445, 115);
+      c.strokeStyle = "#11151a"; c.lineWidth = 8; c.strokeRect(0,0,w,h);
+    }, 1);
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(pW, pH, pD),
+      [baseMat,baseMat,baseMat,baseMat, new THREE.MeshStandardMaterial({map:frontTex, roughness:.5, metalness:.1}), baseMat]);
+    plaque.position.set(z.p[0], W.height * .75, W.z + .15); staticGroup.add(plaque);
+
+    /* Piso do setor — apenas tinta cinza clara + borda fina na cor do setor */
+    const fpW = z.s[0] - 0.8, fpD = z.s[1] - 0.8;
+    const floorTex = tex(512, 512, (c,w,h) => {
+      const col = new THREE.Color(z.c);
+      const r=(col.r*255)|0, g=(col.g*255)|0, b=(col.b*255)|0;
+      c.fillStyle = "#b8bfc5"; c.fillRect(0,0,w,h);
+      c.fillStyle = `rgba(${r},${g},${b},0.06)`; c.fillRect(0,0,w,h);
+      const bw = 4;
+      c.strokeStyle = z.c; c.lineWidth = bw;
+      c.strokeRect(bw/2, bw/2, w-bw, h-bw);
+    }, 0.5);
+    const fp = new THREE.Mesh(new THREE.PlaneGeometry(fpW, fpD),
+      new THREE.MeshStandardMaterial({map: floorTex, roughness: 0.55}));
+    fp.rotation.x = -Math.PI/2; fp.position.set(z.p[0], 0.005, z.p[1]); staticGroup.add(fp);
+  });
+
+  /* Faixa de circulação (só tracejado cinza, sem amarelo) */
+  const {sectorSpacingX, sectorDepth, sectorZ} = CONFIG.layout;
+  const aisleW = SECTOR_KEYS.length * sectorSpacingX;
+  const dashTex = tex(64, 8, (c,w,h) => { c.clearRect(0,0,w,h); c.fillStyle = "#a0a8b0"; c.fillRect(0,0,w*.6,h); }, 1);
+  dashTex.wrapS = THREE.RepeatWrapping; dashTex.repeat.set(aisleW/3, 1);
+  const aisle = new THREE.Mesh(new THREE.PlaneGeometry(aisleW, .3),
+    new THREE.MeshStandardMaterial({map:dashTex, transparent:true, alphaTest:.5, roughness:.8}));
+  aisle.rotation.x = -Math.PI/2; aisle.position.set(0, .02, sectorZ + sectorDepth/2 + 4); staticGroup.add(aisle);
+}
+
+const brandTextures = {};
+function generateTexturesForBrand(brandName, mainColor, textColor){
+  const key = `${brandName}-${mainColor}-${textColor}`;
+  if(brandTextures[key]) return brandTextures[key];
+  const fit = (c, txt, maxW, px) => { c.font = `900 ${px}px Arial Black,Arial,sans-serif`; while(c.measureText(txt).width > maxW && px > 40){ px -= 8; c.font = `900 ${px}px Arial Black,Arial,sans-serif`; } };
+
+  const front = tex(1200, 280, (c,w,h) => {
+    c.fillStyle = mainColor; c.fillRect(0,0,w,h);
+    c.strokeStyle = textColor; c.lineWidth = 8; c.strokeRect(14,14,w-28,h-28);
+    fit(c, brandName, w*.9, 215); c.fillStyle = textColor; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName, w/2, h/2+4);
+  });
+
+  const lower = tex(720, 260, (c,w,h) => {
+    c.fillStyle = mainColor; c.fillRect(0,0,w,h);
+    c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(0,0,w,8);
+    c.fillStyle = textColor;
+    c.beginPath(); c.moveTo(0,70); c.bezierCurveTo(230,150,430,25,w,90); c.lineTo(w,125); c.bezierCurveTo(430,60,230,190,0,130); c.closePath(); c.fill();
+    c.fillStyle = "#c9ced3"; c.fillRect(75,35,85,22);
+    c.fillStyle = "#4b5259"; c.font = "bold 14px Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName.substring(0,10), 118, 46);
+    for(let i=0;i<5;i++){ c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(60, 170+i*14, w-120, 6); }
+  });
+
+  /* Painéis com logo (sem nome). Placa branca ocupa quase todo o painel; reserva = nome na vertical até o logo carregar. */
+  const logoPanel = (w, h, o) => {
+    const paint = (c, img) => {
+      c.clearRect(0,0,w,h);
+      c.fillStyle = mainColor; c.fillRect(0,0,w,h);
+      c.fillStyle = "rgba(255,255,255,.10)"; c.fillRect(0,0,w*.18,h);
+      if(o.stripes){ c.fillStyle = textColor; c.fillRect(24,34,w-48,4); c.fillRect(24,h-38,w-48,4); }
+      if(img){
+        const pw = w*o.pw, ph = h*o.ph, px = (w-pw)/2, py = (h-ph)/2, r = Math.min(pw,ph)*.07;
+        c.fillStyle = "#ffffff"; c.beginPath();
+        c.moveTo(px+r,py); c.arcTo(px+pw,py,px+pw,py+ph,r); c.arcTo(px+pw,py+ph,px,py+ph,r);
+        c.arcTo(px,py+ph,px,py,r); c.arcTo(px,py,px+pw,py,r); c.closePath(); c.fill();
+        const padX = pw*.05, padY = ph*.05, bw = pw-padX*2, bh = ph-padY*2;
+        const k = Math.min(bw/img.naturalWidth, bh/img.naturalHeight);
+        const iw = img.naturalWidth*k, ih = img.naturalHeight*k;
+        c.drawImage(img, w/2-iw/2, h/2-ih/2, iw, ih);
+      } else if(o.fallbackText){
+        c.save(); c.translate(w/2, h/2); c.rotate(-Math.PI/2);
+        fit(c, brandName, h*.85, 200); c.fillStyle = textColor; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName, 0, 0); c.restore();
+      }
+    };
+    const t = tex(w, h, (c) => paint(c, null));
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      const q = CONFIG.perf.texQuality, ctx = t.image.getContext("2d");
+      ctx.setTransform(q,0,0,q,0,0); paint(ctx, im); t.needsUpdate = true;
+    };
+    im.src = brandLogoUrl(brandName);
+    return t;
+  };
+
+  const side  = logoPanel(380, 760, {stripes:true,  pw:.92, ph:.80, fallbackText:true});
+  const dside = logoPanel(460, 620, {stripes:false, pw:.92, ph:.84, fallbackText:true});
+  const base  = logoPanel(840, 240, {stripes:false, pw:.50, ph:.80, fallbackText:false});
+
+  /* ===== Freezer vertical: lateral = logo preenchendo tudo (corta se precisar); porta = logo centralizado, como vem do JPG ===== */
+  const withLogo = (t, paint) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      const q = CONFIG.perf.texQuality, ctx = t.image.getContext("2d");
+      ctx.setTransform(q,0,0,q,0,0); paint(ctx, im); t.needsUpdate = true;
+    };
+    im.src = brandLogoUrl(brandName);
+  };
+
+  const SF_W = 520, SF_H = 1040;
+  const sideFrPaint = (c, img) => {
+    c.clearRect(0,0,SF_W,SF_H);
+    c.fillStyle = mainColor; c.fillRect(0,0,SF_W,SF_H);
+    if(img){                                   /* "cover": preenche todo o painel, cortando o excesso */
+      const k = Math.max(SF_W/img.naturalWidth, SF_H/img.naturalHeight);
+      const iw = img.naturalWidth*k, ih = img.naturalHeight*k;
+      c.drawImage(img, (SF_W-iw)/2, (SF_H-ih)/2, iw, ih);
+    }
+  };
+  const sideFr = tex(SF_W, SF_H, (c) => sideFrPaint(c, null));
+  withLogo(sideFr, sideFrPaint);
+
+  const DL_W = 400, DL_H = 600;
+  const doorPaint = (c, img) => {              /* "contain": logo inteiro, sem círculo, no centro */
+    c.clearRect(0,0,DL_W,DL_H);
+    if(img){
+      const k = Math.min(DL_W/img.naturalWidth, DL_H/img.naturalHeight);
+      const iw = img.naturalWidth*k, ih = img.naturalHeight*k;
+      c.drawImage(img, (DL_W-iw)/2, (DL_H-ih)/2, iw, ih);
+    } else {                                   /* reserva: nome no centro até o logo carregar */
+      fit(c, brandName, DL_W*.9, 90); c.fillStyle = textColor; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName, DL_W/2, DL_H/2);
+    }
+  };
+  const disc = tex(DL_W, DL_H, (c) => doorPaint(c, null));
+  withLogo(disc, doorPaint);
+
+  const post = tex(680, 360, (c,w,h) => {
+    c.fillStyle = mainColor; c.fillRect(0,0,w,h);
+    c.strokeStyle = textColor; c.lineWidth = 10; c.strokeRect(20,20,w-40,h-40);
+    fit(c, brandName, w*.9, 230); c.fillStyle = textColor; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName, w/2, h/2+4);
+  });
+
+  const badge = tex(680, 210, (c,w,h) => {
+    c.fillStyle = mainColor; c.fillRect(0,0,w,h);
+    c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(0,0,w,10); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(0,h-10,w,10);
+    fit(c, brandName, w*.92, 165); c.fillStyle = textColor; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(brandName, w/2, h/2+2);
+  });
+
+  brandTextures[key] = {front, lower, side, post, dside, badge, base, sideFr, disc};
+  return brandTextures[key];
+}
+
+function fridge(brand){
+  const T = generateTexturesForBrand(brand.name, brand.color, brand.text);
+  const g = new THREE.Group();
+  const W = 2.7, D = 3.1, H = 6.2, FY = .25, BV = .2;           /* largura, profundidade, altura, pés, arredondamento das arestas */
+  const cy = FY + H/2;
+  const paint = new THREE.MeshPhysicalMaterial({color:brand.color, roughness:.35, metalness:.1});
+  const dark = S("#16191c", .7, .1), steel = S("#c9ced3", .3, .85);
+
+  /* contorno retangular com cantos arredondados + abertura da porta */
+  const rr = (path, x, y, w, h, r) => {
+    path.moveTo(x+r, y); path.lineTo(x+w-r, y); path.quadraticCurveTo(x+w, y, x+w, y+r);
+    path.lineTo(x+w, y+h-r); path.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    path.lineTo(x+r, y+h); path.quadraticCurveTo(x, y+h, x, y+h-r);
+    path.lineTo(x, y+r); path.quadraticCurveTo(x, y, x+r, y);
+  };
+  const OW = W-2*BV, OH = H-2*BV;                                /* contorno externo (antes do arredondamento) */
+  const HW = 1.9, HH = 4.6, HY = 2.95 - cy;                      /* abertura da porta (centro relativo ao corpo) */
+  const shape = new THREE.Shape(); rr(shape, -OW/2, -OH/2, OW, OH, .3);
+  const hole = new THREE.Path();  rr(hole, -HW/2, HY-HH/2, HW, HH, .1);
+  shape.holes.push(hole);
+
+  /* corpo: peça única, caixa 3D com arestas arredondadas */
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: D-2*BV, bevelEnabled:true, bevelThickness:BV, bevelSize:BV, bevelOffset:0, bevelSegments:5, curveSegments:10
+  });
+  geo.translate(0, 0, -(D-2*BV)/2);
+  const body = new THREE.Mesh(geo, paint);
+  body.position.set(0, cy, 0); g.add(body);
+
+  /* pés e tampa traseira */
+  B(g, W-.5, FY, D-.5, dark, 0, FY/2, 0);
+  B(g, W-.6, H-.6, .05, paint, 0, cy, -D/2+.03);
+
+  /* interior claro visto através do vidro */
+  const innerMat = new THREE.MeshStandardMaterial({color:"#e9eef1", roughness:.6, side:THREE.BackSide});
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(HW-.46, HH-.46, D-.35), innerMat);
+  inner.position.set(0, 2.95, -.025); g.add(inner);
+  const wire = S("#cfd6db", .4, .5);
+  [1.6, 2.9, 4.2].forEach(y => B(g, HW-.5, .04, D-.7, wire, 0, y, -.05));
+
+  const decal = (w,h,map,x,y,z,ry=0,transparent=false) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshStandardMaterial({map, roughness:.4, transparent, depthWrite:!transparent}));
+    m.position.set(x,y,z); m.rotation.y = ry; g.add(m); return m;
+  };
+
+  /* laterais: logo preenchendo toda a lateral */
+  decal(D-.5, H-1.0, T.sideFr, W/2+.004, cy, 0, Math.PI/2);
+  decal(D-.5, H-1.0, T.sideFr, -W/2-.004, cy, 0, -Math.PI/2);
+
+  /* testa: nome da marca */
+  decal(1.9, .443, T.front, 0, 5.78, D/2+.006);
+
+  /* porta de vidro transparente */
+  const gz = D/2 + .04;
+  const glass = new THREE.MeshPhysicalMaterial({
+    color:"#d8ecf5", roughness:.05, metalness:0, transparent:true, opacity:.2, depthWrite:false, clearcoat:1, clearcoatRoughness:.05
+  });
+  const pane = new THREE.Mesh(new RoundedBoxGeometry(HW+.2, HH+.2, .05, 3, .05), glass);
+  pane.position.set(0, 2.95, gz); pane.renderOrder = 2; g.add(pane);
+
+  /* moldura fina da porta */
+  const fw = HW+.2, fh = HH+.2, ft = .07;
+  B(g, fw+ft, ft, .08, dark, 0, 2.95+fh/2, gz);
+  B(g, fw+ft, ft, .08, dark, 0, 2.95-fh/2, gz);
+  B(g, ft, fh, .08, dark, -fw/2, 2.95, gz);
+  B(g, ft, fh, .08, dark,  fw/2, 2.95, gz);
+
+  /* logo (PNG) no centro da porta */
+  const lg = decal(2.0, 3.0, T.disc, 0, 2.95, gz+.04, 0, true); lg.renderOrder = 3;
+
+  /* puxador */
+  B(g, .08, 1.5, .08, steel, fw/2-.12, 2.95, gz+.08);
+  return g;
+}
+
+function tap(brand){
+  const T = generateTexturesForBrand(brand.name, brand.color, brand.text);
+  const g = new THREE.Group();
+  const paint = new THREE.MeshPhysicalMaterial({color:brand.color, roughness:.4, metalness:.15});
+  const steel = S("#d3d8dc", .25, .85), dark = S("#14171a", .75, .1);
+
+  B(g, 2.3, .2, 1.8, dark, 0, .1, -.3);
+  B(g, 2.4, 3.4, 1.9, paint, 0, 1.9, -.3);
+  B(g, 2.5, .12, 2, steel, 0, 3.66, -.3);
+  B(g, 1.8, .5, .05, dark, 0, .8, .66);
+
+  const lg = new THREE.Mesh(new THREE.PlaneGeometry(2, .62), new THREE.MeshStandardMaterial({map:T.badge, roughness:.4}));
+  lg.position.set(0, 3.1, .655); g.add(lg);
+  [-1,1].forEach(s => {
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.3), new THREE.MeshStandardMaterial({map:T.side, roughness:.4}));
+    sp.position.set(s*1.206, 1.9, -.3); sp.rotation.y = s*Math.PI/2; g.add(sp);
+  });
+  [-.55, .55].forEach(x => {
+    mesh(g, new THREE.CylinderGeometry(.09,.09,.45,8), steel, x, 2.3, 1.05);
+    mesh(g, new THREE.CylinderGeometry(.1,.12,.55,8), paint, x, 2.75, .8);
+    mesh(g, new THREE.SphereGeometry(.12,8,6), paint, x, 3.1, .8);
+  });
+  B(g, 2.2, .12, .9, steel, 0, 1.5, 1.1);
+  return g;
+}
+
+function preCoolerTextures(){
+  if(brandTextures["__pre"]) return brandTextures["__pre"];
+  const brushed = (c,w,h,base) => {
+    c.fillStyle = base; c.fillRect(0,0,w,h);
+    for(let i=0;i<1200;i++){ const v = 170+Math.random()*70|0; c.fillStyle = `rgba(${v},${v},${v+3},.18)`; c.fillRect(Math.random()*w, Math.random()*h, 20+Math.random()*50, 1); }
+  };
+  const grille = (c,x,y,w,h) => {
+    c.fillStyle = "#1c2024"; c.fillRect(x,y,w,h);
+    c.strokeStyle = "#b9bfc5"; c.lineWidth = 4;
+    for(let gx=x; gx<=x+w; gx+=16){ c.beginPath(); c.moveTo(gx,y); c.lineTo(gx,y+h); c.stroke(); }
+    for(let gy=y; gy<=y+h; gy+=16){ c.beginPath(); c.moveTo(x,gy); c.lineTo(x+w,gy); c.stroke(); }
+    c.strokeStyle = "#7d858c"; c.lineWidth = 2; c.strokeRect(x,y,w,h);
+  };
+  const front = tex(768, 528, (c,w,h) => {
+    brushed(c,w,h,"#c9ced3");
+    c.strokeStyle = "#8d949a"; c.lineWidth = 3;
+    c.strokeRect(0,0,w*.40,h*.45); c.strokeRect(w*.58,h*.16,w*.42,h*.84);
+    grille(c, w*.40, 0, w*.60, h*.16);
+    grille(c, w*.40, 0, w*.18, h*.45);
+    grille(c, 0, h*.45, w*.58, h*.55);
+  });
+  const side = tex(576, 528, (c,w,h) => {
+    brushed(c,w,h,"#c9ced3");
+    c.fillStyle = "#23282c"; c.fillRect(w*.12,h*.18,w*.3,h*.68);
+    c.fillStyle = "#c9ced3";
+    for(let x=w*.12+8; x<w*.42; x+=14) c.fillRect(x,h*.18,4,h*.68);
+    c.strokeStyle = "#8d949a"; c.lineWidth = 3; c.strokeRect(w*.12,h*.18,w*.3,h*.68);
+  });
+  brandTextures["__pre"] = {front, side};
+  return brandTextures["__pre"];
+}
+
+function preCooler(brand){
+  const T = preCoolerTextures();
+  const Bb = generateTexturesForBrand(brand.name, brand.color, brand.text);
+  const g = new THREE.Group(), W = 3.2, D = 3.0, y0 = .5, bh = 2.2;
+  const steel = S("#c4c9ce", .42, .8), steelLt = S("#dfe3e6", .35, .85), dark = S("#14171a", .7, .15);
+
+  B(g, W, bh, D, steel, 0, y0+bh/2, 0);
+  B(g, W+.1, .12, D+.1, steelLt, 0, y0+bh+.06, 0);
+  mesh(g, new THREE.CylinderGeometry(.62,.62,.04,16), dark, -W*.22, y0+bh+.13, .15);
+  for(let i=0;i<4;i++){
+    const a = i/4*Math.PI*2, r = .38;
+    mesh(g, new THREE.CylinderGeometry(.035,.035,.4,6), steelLt, -W*.22+Math.cos(a)*r, y0+bh+.3, .15+Math.sin(a)*r);
+  }
+  const decal = (w,h,map,x,y,z,ry=0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshStandardMaterial({map, roughness:.5, metalness:.5})); m.position.set(x,y,z); m.rotation.y = ry; g.add(m); };
+  decal(W, bh, T.front, 0, y0+bh/2, D/2+.006);
+  decal(D, bh, T.side,  W/2+.006, y0+bh/2, 0, Math.PI/2);
+  decal(D, bh, T.side, -W/2-.006, y0+bh/2, 0, -Math.PI/2);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.95,.3), new THREE.MeshStandardMaterial({map:Bb.badge, roughness:.4}));
+  plate.position.set(-W*.3, y0+bh-.35, D/2+.012); g.add(plate);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz]) => {
+    const x = sx*(W/2-.35), z = sz*(D/2-.35);
+    mesh(g, new THREE.CylinderGeometry(.18,.18,.08,10), dark, x, .18, z);
+  });
+  return g;
+}
+
+function createPostmix(brand){
+  const T = generateTexturesForBrand(brand.name, brand.color, brand.text);
+  const g = new THREE.Group();
+  const W = 2.6, D = 2.4;
+  const paint = new THREE.MeshPhysicalMaterial({color:brand.color, roughness:.4, metalness:.1});
+  const black = S("#1b1f23", .55, .15), steel = S("#cfd4d8", .35, .8), dark = S("#111417", .7, .1);
+
+  B(g, W-.2, .3, D-.2, dark, 0, .2, 0);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z]) => mesh(g, new THREE.CylinderGeometry(.13,.13,.12,8), dark, x*(W/2-.35), .06, z*(D/2-.35)));
+
+  [-1,1].forEach(sd => {
+    B(g, .16, 3.3, D, paint, sd*(W/2-.08), 1.95, 0);
+    const dc = new THREE.Mesh(new THREE.PlaneGeometry(D-.1, 3.1), new THREE.MeshStandardMaterial({map:T.dside, roughness:.4}));
+    dc.position.set(sd*(W/2+.002), 1.9, 0); dc.rotation.y = sd*Math.PI/2; g.add(dc);
+  });
+  B(g, W-.3, 3.3, .1, steel, 0, 1.95, -D/2+.1);
+  B(g, W-.35, .45, 1.0, steel, 0, .62, .1);
+  B(g, W-.3, .14, 1.45, dark, 0, 1.0, .5);
+  for(let i=0;i<6;i++) B(g, .06, .06, 1.25, S("#2a2f34",.5,.3), -W/2+.55+i*.28, 1.1, .5);
+  B(g, W, 1.5, D+.5, black, 0, 3.95, .25);
+  B(g, W-.5, .3, D-.2, black, 0, 4.78, .1);
+  [-1,1].forEach(sd => {
+    for(let i=0;i<6;i++){
+      B(g, .07, 1.1, .08, black, sd*(W/2+.01), 3.95, -D/2+.45+i*.35);
+    }
+  });
+  const front = new THREE.Mesh(new THREE.BoxGeometry(W-.55, 1.15, .1), paint);
+  front.position.set(0, 4.05, D/2+.52); front.rotation.x = -.3; g.add(front);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W-.65, 1.05), new THREE.MeshStandardMaterial({map:T.post, roughness:.4}));
+  sign.position.set(0, 4.05, D/2+.575); sign.rotation.x = -.3; g.add(sign);
+  B(g, W-.5, .3, .55, black, 0, 3.12, D/2+.1);
+  [brand.color,"#d98b1a","#b9392e","#2f6fa8"].forEach((c,i) => {
+    const x = (i-1.5)*.52;
+    B(g, .42, .6, .1, S(c,.4,.1), x, 2.72, D/2+.42);
+    mesh(g, new THREE.CylinderGeometry(.08,.05,.55,8), dark, x, 2.2, D/2+.3);
+  });
+  return g;
+}
+
+/* Anel de seleção — verde discreto */
+sel = new THREE.Mesh(
+  new THREE.RingGeometry(2.0, 2.12, 40),
+  new THREE.MeshBasicMaterial({color:"#16a34a", side:THREE.FrontSide, transparent:true, opacity:.7})
+);
+sel.rotation.x = -Math.PI/2; sel.position.y = .04;
+scene.add(sel);
+
+let fly = 0, goalT = new THREE.Vector3(0,2,0), goalP = null;
+let autoTimer = null;
+let currentAutoSector = 'tri';
+
+function startAutoRotation(){
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => {
+    if(A.length === 0) return;
+    const nextIdx = (curIndex + 1) % A.length;
+    select(A[nextIdx].id, false);
+  }, CONFIG.camera.autoRotateInterval);
+}
+
+function computeAssetCamPos(a){
+  const dist = CONFIG.camera.assetFocusDistance ?? 10;
+  const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
+  if(dir.lengthSq() < 0.01) dir.set(0, 0.5, 1);
+  dir.normalize();
+  const targetY = CONFIG.camera.focusHeight ?? 0;
+  const pos = new THREE.Vector3(a.x, targetY, a.z).add(dir.multiplyScalar(dist));
+  pos.y = Math.max(pos.y, targetY + 3);
+  return pos;
+}
+
+function tipoModelo(m){
+  const n = String(m ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+  if(n.includes("RESFRIADOR") || n.includes("PRECOOLER") || n.includes("PREREFRIGERADOR") || n.includes("PREFRIADOR") || n.includes("CHILLER")) return "PRERESFRIADOR";
+  if(n.includes("POSTMIX") || n.includes("POST") || n.includes("REFRIGERANTE") || n.includes("DISPENSER")) return "POSTMIX";
+  if(n.includes("CHOPEIRA") || n.includes("CHOPP") || n.includes("CHOPE")) return "CHOPEIRA";
+  return "GELADEIRA";
+}
+
+const selScale = k => k === "CHOPEIRA" ? 1.35 : k === "PRERESFRIADOR" ? 1.3 : 1;
+function textoDiasUteis(n){ return n === 1 ? "1 dia útil" : `${n} dias úteis`; }
+
+function estadoAlerta(card){
+  if(card.status_final === "FINALIZADOS") return "finalizado";
+  if(card.aguardando_liberacao)           return "aguardando-liberacao";
+  if(card.aguardando_inicio)              return "aguardando-inicio";
+  if(card.atrasada)                       return "atrasada";
+  return "normal";
+}
+
+function renderRequisicoes(a){
+  const section = $("req-section");
+  const list    = $("req-list");
+  const count   = $("req-count");
+  if(!section || !list || !count) return;
+
+  const reqs = (a && a.requisicoes) || [];
+  const pendentes = reqs.filter(r => r.pendente).length;
+
+  if(reqs.length === 0){
+    count.textContent = "0";
+    list.innerHTML = '<div class="req-empty">Nenhuma requisição vinculada a esta ordem</div>';
+    list.scrollTop = 0;
+    return;
+  }
+
+  count.textContent = pendentes > 0
+    ? `${pendentes} pendente${pendentes > 1 ? "s" : ""}`
+    : `${reqs.length} atendida${reqs.length > 1 ? "s" : ""}`;
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+
+  list.innerHTML = reqs.map(r => {
+    const atendido = !r.pendente;
+    const itemCls  = atendido ? "req-item" : "req-item pendente";
+    const statCls  = atendido ? "req-status ok" : "req-status wait";
+    const statText = atendido ? "Atendido" : "Aguardando";
+    const sub = r.recebedor || r.recebador || r.solicitante || r.data_criacao || "";
+    return `
+      <div class="${itemCls}">
+        <div class="req-row1">
+          <span class="req-reserva">Reserva ${esc(r.reserva) || "—"}</span>
+          <span class="${statCls}">${statText}</span>
+          <span class="req-qtd">Qtd: ${esc(r.quantidade) || 0}</span>
+        </div>
+        <div class="req-material">${esc(r.material) || "Material não informado"}</div>
+        <div class="req-row3">
+          <span>${esc(r.movimento)}</span>
+          <span>${esc(sub)}</span>
+        </div>
+      </div>`;
+  }).join("");
+
+  list.scrollTop = 0;
+  reqScrollDir = 1;
+}
+
+let reqScrollTimer  = null;
+let reqScrollPaused = false;
+let reqScrollDir    = 1;
+
+function startReqAutoScroll(){
+  const list = $("req-list");
+  if(!list || reqScrollTimer) return;
+  list.addEventListener("mouseenter", () => { reqScrollPaused = true; });
+  list.addEventListener("mouseleave", () => { reqScrollPaused = false; });
+
+  reqScrollTimer = setInterval(() => {
+    if(reqScrollPaused) return;
+    if(list.scrollHeight <= list.clientHeight + 4) return;
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    if(reqScrollDir > 0 && list.scrollTop >= maxScroll - 2){
+      reqScrollDir = -1; reqScrollPaused = true;
+      setTimeout(() => { reqScrollPaused = false; }, 1600); return;
+    }
+    if(reqScrollDir < 0 && list.scrollTop <= 2){
+      reqScrollDir = 1; reqScrollPaused = true;
+      setTimeout(() => { reqScrollPaused = false; }, 1600); return;
+    }
+    list.scrollBy({ top: reqScrollDir * 55, behavior: "smooth" });
+  }, 2000);
+}
+
+function updateUI(a){
+  if(!a) return;
+  const s = SEC[a.sec];
+  $("brand-name").textContent = a.brand.name;
+
+  /* Ícone da marca: só refaz quando a marca muda (evita piscar a cada polling) */
+  const sb = $("sb");
+  if(sb.dataset.brand !== a.brandName){
+    sb.dataset.brand = a.brandName;
+    sb.classList.remove("has-logo");
+    sb.textContent = a.brand.name.substring(0,2);
+    sb.style.background = a.brand.color;
+    sb.style.color = a.brand.text;
+
+    const sbImg = makeLogoImg(a.brandName, '');
+    sbImg.onload = () => {
+      if(sb.dataset.brand !== a.brandName) return;   // a seleção mudou enquanto carregava
+      sb.textContent = "";
+      sb.classList.add("has-logo");
+      sb.appendChild(sbImg);
+    };
+  }
+
+  $("t").textContent = a.label;
+  $("sub").textContent = a.brand.name + " · " + s.n;
+  $("ordem-val").textContent = a.ordem || "---";
+  $("model").textContent = a.model;
+  $("te").textContent = a.tech;
+  $("lo").textContent = s.n;
+  $("cost").textContent = formatCusto(a.cost);
+
+  const badge = $("prazo-badge");
+  const dias  = a.diasUteisAberto ?? 0;
+  const est   = a.estadoAlerta;
+
+  if(est === "finalizado"){
+    badge.textContent = "Finalizado";
+  } else if(est === "aguardando-liberacao"){
+    badge.textContent = `Aguardando liberação · ${textoDiasUteis(dias)}`;
+  } else if(est === "aguardando-inicio"){
+    badge.textContent = `Aguardando início · ${textoDiasUteis(dias)}`;
+  } else if(est === "atrasada"){
+    badge.textContent = `Atrasado · ${textoDiasUteis(dias)}`;
+  } else {
+    badge.textContent = `No prazo · ${textoDiasUteis(dias)}`;
+  }
+  badge.style.display = "inline-flex";
+
+  document.querySelectorAll(".st").forEach((e,i) => {
+    e.classList.remove("d","a");
+    if(i < a.step) e.classList.add("d");
+    else if(i === a.step) e.classList.add("a");
+  });
+
+  renderRequisicoes(a);
+}
+
+function select(id, manual){
+  const index = A.findIndex(x => x.id === id);
+  if(index === -1) return;
+
+  cur = id; curIndex = index;
+  const a = A[index];
+  A.forEach(x => x.el.classList.toggle("on", x.id === id));
+  updateUI(a);
+
+  sel.position.set(a.x, .04, a.z);
+  sel.scale.setScalar(selScale(a.kind));
+
+  clearTimeout(focusTimer);
+  currentAutoSector = a.sec;
+
+  /* Voo direto para o equipamento (sem passagem intermediária pelo setor) */
+  goalT = a.pos.clone().setY(CONFIG.camera.focusHeight ?? 0);
+  goalP = computeAssetCamPos(a);
+  fly = CONFIG.camera.flyToAsset;
+
+  if(manual) startAutoRotation();
+}
+
+function parseCusto(val){
+  if(val === null || val === undefined) return 0;
+  let s = String(val).trim();
+  if(["","nan","none","null","-"].includes(s.toLowerCase())) return 0;
+  s = s.replace(/^R\$\s*/i, "");
+  let clean = s.replace(/[^\d,.]/g,"");
+  if(clean.includes(",") && clean.includes(".")) clean = clean.replace(/\./g,"").replace(",",".");
+  else if(clean.includes(",")) clean = clean.replace(",",".");
+  const num = parseFloat(clean);
+  return isNaN(num) ? 0 : num;
+}
+
+function formatCusto(val){
+  const num = typeof val === "number" ? val : parseCusto(val);
+  const fixed = num.toFixed(2);
+  const [intPart, decPart] = fixed.split(".");
+  const intFmt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `R$ ${intFmt},${decPart}`;
+}
+
+function applyLabelStyle(){
+  document.documentElement.style.setProperty('--lb-scale', CONFIG.labels.fontScale);
+}
+
+function hashAssets(colunas){
+  return JSON.stringify(colunas.map(c => ({
+    etapa: c.etapa,
+    cards: c.cards.map(card => ({
+      id: card.id, equipamento: card.equipamento, ordem: card.ordem,
+      marca: card.marca, modelo: card.modelo, cor: card.cor, fonte: card.fonte,
+      status_final: card.status_final, atrasada: card.atrasada,
+      aguardando_inicio: card.aguardando_inicio, aguardando_liberacao: card.aguardando_liberacao,
+      responsavel: card.responsavel, custo: card.custo,
+    })),
+  })));
+}
+
+let pollTimer = null;
+async function fetchData(){
+  const data = window.EMBEDDED_PAINEL_DATA;
+  const warn = document.getElementById('offline-warning');
+  warn.style.display = 'none';
+  lastColunas = data.colunas;
+  const hash = hashAssets(data.colunas);
+  if(hash !== lastHash){
+    lastHash = hash;
+    buildScene(data.colunas);
+  }
+  updateKPIs(data.colunas, data.metricas);
+}
+
+function buildScene(colunas){
+  disposeGroup(sceneGroup);
+  lastDraw = 0;
+  lab.innerHTML = '';
+  A = []; click = [];
+  counts = { tri:0, lav:0, ref:0, mon:0, pin:0, lib:0, fim:0 };
+
+  const {equipSpacingX, equipSpacingZ, equipCols, equipRotationDeg} = CONFIG.layout;
+  const equipRotationRad = equipRotationDeg * Math.PI / 180;
+
+  colunas.forEach(col => {
+    const secKey = STAGE_MAP[col.etapa];
+    if(!secKey) return;
+    const stepIndex = SECTOR_KEYS.indexOf(secKey);
+    counts[secKey] = col.cards.length;
+
+    const total = col.cards.length;
+    const rowsCount = Math.max(1, Math.ceil(total / equipCols));
+
+    col.cards.forEach((card, i) => {
+      const colIdx = i % equipCols;
+      const row    = Math.floor(i / equipCols);
+      const x = SEC[secKey].p[0] + (colIdx - (equipCols - 1) / 2) * equipSpacingX;
+      const z = SEC[secKey].p[1] + (row    - (rowsCount - 1) / 2) * equipSpacingZ;
+
+      const brandObj = {
+        name: card.marca || "GERAL",
+        color: card.cor || "#111111",
+        text:  card.fonte || "#ffffff",
+        label: (card.marca || "GE").substring(0,2),
+      };
+
+      const kind = tipoModelo(card.modelo);
+      let model;
+      if(kind === "CHOPEIRA") model = tap(brandObj);
+      else if(kind === "POSTMIX") model = createPostmix(brandObj);
+      else if(kind === "PRERESFRIADOR") model = preCooler(brandObj);
+      else model = fridge(brandObj);
+
+      model.position.set(x, 0, z);
+      model.rotation.y = equipRotationRad;
+      model.userData.id = card.id;
+      sceneGroup.add(model);
+      model.traverse(c => c.isMesh && click.push(c));
+
+      /* Label: branca padrão, verde só quando selecionada (feito em select()) */
+      const el = document.createElement("div");
+      el.className = "lb";
+      el.textContent = card.equipamento;
+
+      const estado = estadoAlerta(card);
+      if(estado === "atrasada"){
+        el.title = `${textoDiasUteis(card.dias_uteis_aberto ?? 0)} em aberto (SLA 3 dias úteis)`;
+      } else if(estado === "aguardando-inicio"){
+        el.title = `Aguardando início há ${textoDiasUteis(card.dias_uteis_aberto ?? 0)} — técnico ${card.responsavel} ainda não iniciou`;
+      } else if(estado === "aguardando-liberacao"){
+        el.title = `Aguardando liberação há ${textoDiasUteis(card.dias_uteis_aberto ?? 0)}`;
+      }
+
+      const assetObj = {
+        id: card.id, label: card.equipamento, ordem: card.ordem,
+        sec: secKey, model: card.modelo, kind,
+        brandName: card.marca, brand: brandObj,
+        tech: card.responsavel, cost: card.custo,
+        statusFinal: card.status_final,
+        atrasada: !!card.atrasada,
+        diasUteisAberto: card.dias_uteis_aberto ?? 0,
+        aguardandoInicio: !!card.aguardando_inicio,
+        aguardandoLiberacao: !!card.aguardando_liberacao,
+        estadoAlerta: estado,
+        alerta: card.alerta || "",
+        step: stepIndex, x, z,
+        pos: new THREE.Vector3(x, 0, z),
+        labelIdx: i,
+        requisicoes: card.requisicoes || [],
+        el
+      };
+
+      el.onclick = () => select(card.id, true);
+      lab.appendChild(el);
+      A.push(assetObj);
+    });
+  });
+
+  /* Progresso minimalista: só número / nome, sem fundo nem linhas */
+  $("tl").innerHTML = STEPS.map((s,i) => {
+    const secKey = SECTOR_KEYS[i];
+    return `<div class="st" data-sec="${secKey}"><i>${counts[secKey]}</i>${s}</div>`;
+  }).join("");
+
+  document.querySelectorAll('.st').forEach(st => {
+    st.onclick = () => {
+      const secKey = st.dataset.sec;
+      currentAutoSector = secKey;
+      const first = A.find(a => a.sec === secKey);
+      if(first) select(first.id, true);
+      startAutoRotation();
+    };
+  });
+
+  const currentAsset = A.find(a => a.id === cur);
+  if(currentAsset) select(currentAsset.id, false);
+  else if(A.length > 0) select(A[0].id, true);
+}
+
+function updateKPIs(colunas, metricas){
+  let totalManut = 0, atualHoje = 0, custoTotal = 0, numCards = 0;
+
+  colunas.forEach(c => {
+    totalManut += c.total;
+    if(c.etapa === "FINALIZADOS") atualHoje = c.total;
+    c.cards.forEach(card => {
+      custoTotal += parseCusto(card.custo);
+      numCards++;
+    });
+  });
+
+  const metaMensal = metricas?.meta_mensal ?? 220;
+  const totalMes   = metricas?.total_mes ?? 0;
+  const metaDiaria = metricas?.meta_diaria ?? 0;
+  const percentual = metricas?.percentual ?? 0;
+
+  $("kpi-meta-mensal").textContent = metaMensal;
+  $("kpi-total-mes").textContent   = totalMes;
+  $("kpi-meta-diaria").textContent = metaDiaria;
+  $("kpi-percentual").textContent  = String(percentual).replace(".", ",") + "%";
+  $("kpi-total").textContent       = totalManut;
+  $("kpi-atual").textContent       = atualHoje;
+  $("kpi-faltante").textContent    = Math.max(0, metaMensal - totalMes);
+  $("kpi-custo-total").textContent = formatCusto(custoTotal);
+  $("kpi-custo-medio").textContent = formatCusto(numCards > 0 ? custoTotal / numCards : 0);
+}
+
+const _v = new THREE.Vector3();
+const _camDir = new THREE.Vector3();
+const _toPt = new THREE.Vector3();
+const _lastCamPos = new THREE.Vector3(9999, 9999, 9999);
+const _lastCamTgt = new THREE.Vector3(9999, 9999, 9999);
+
+function labelHeightFor(kind){
+  if(kind === "CHOPEIRA")      return CONFIG.labels.tapHeight;
+  if(kind === "PRERESFRIADOR") return 4.8;
+  if(kind === "POSTMIX")       return 5.5;
+  return CONFIG.labels.fridgeHeight;
+}
+
+function updateLabels(){
+  if(camera.position.distanceToSquared(_lastCamPos) < 1e-3 &&
+     controls.target.distanceToSquared(_lastCamTgt) < 1e-3) return;
+  _lastCamPos.copy(camera.position);
+  _lastCamTgt.copy(controls.target);
+
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.getWorldDirection(_camDir);
+  for(const a of A){
+    _v.set(a.pos.x, labelHeightFor(a.kind) + CONFIG.labels.heightOffset, a.pos.z);
+    _toPt.subVectors(_v, camera.position);
+    if(_camDir.dot(_toPt) <= 0){ a.el.style.opacity = "0"; continue; }
+    _v.project(camera);
+    if(_v.z < -1 || _v.z > 1){ a.el.style.opacity = "0"; continue; }
+    const sx = (_v.x * 0.5 + 0.5) * w;
+    const sy = (-_v.y * 0.5 + 0.5) * h;
+    a.el.style.left = `${sx}px`;
+    a.el.style.top  = `${sy}px`;
+    a.el.style.opacity = "";
+  }
+}
+
+let lastT = performance.now();
+let lastRender = 0;
+function animate(now){
+  requestAnimationFrame(animate);
+  const minInterval = 1000 / CONFIG.perf.targetFPS;
+  if(now - lastRender < minInterval) return;
+  lastRender = now;
+
+  const dt = Math.min(0.1, (now - lastT) / 1000);
+  lastT = now;
+
+  const flying = fly > 0;
+  if(fly > 0 && goalP){
+    const decay = Math.exp(-dt * (60 / Math.max(1, fly)));
+    fly = fly * decay;
+    if(fly < 0.5) fly = 0;
+    const kP = 1 - Math.pow(1 - CONFIG.camera.lerpPos, dt * 60);
+    const kT = 1 - Math.pow(1 - CONFIG.camera.lerpTarget, dt * 60);
+    camera.position.lerp(goalP, kP);
+    controls.target.lerp(goalT, kT);
+  }
+
+  const moved = controls.update();
+  updateLabels();
+  /* Só desenha quando algo mudou; parado, redesenha no máx. 4x/s (pega texturas/logos que carregam depois) */
+  if(moved || flying || now - lastDraw > 250){
+    lastDraw = now;
+    renderer.render(scene, camera);
+  }
+}
+
+function onResize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  lastDraw = 0;
+}
+
+window.addEventListener("resize", onResize);
+
+window.addEventListener("keydown", e => {
+  if(e.target && /input|textarea/i.test(e.target.tagName)) return;
+  if(e.key === "ArrowRight" && A.length){
+    select(A[(curIndex + 1) % A.length].id, true);
+  } else if(e.key === "ArrowLeft" && A.length){
+    select(A[(curIndex - 1 + A.length) % A.length].id, true);
+  } else if(e.key === "h" || e.key === "H"){
+    toggleDp();
+  }
+});
+
+const REBUILD_KEYS = new Set([
+  "layout.sectorWidth", "layout.sectorDepth", "layout.sectorSpacingX", "layout.sectorZ",
+  "layout.sectorCamHeight", "layout.sectorCamOffsetZ",
+  "layout.equipSpacingX", "layout.equipSpacingZ", "layout.equipCols", "layout.equipRotationDeg",
+  "wall.width", "wall.height", "wall.depth", "wall.y", "wall.z", "wall.plaqueHeight",
+  "floor.width", "floor.depth", "floor.z",
+  "labels.fridgeHeight", "labels.tapHeight", "labels.heightOffset", "brand.fontScale",
+]);
+
+function getCfg(path){ return path.split('.').reduce((o, k) => (o == null ? o : o[k]), CONFIG); }
+function setCfg(path, v){
+  const parts = path.split('.'); const last = parts.pop();
+  const obj = parts.reduce((o, k) => o[k], CONFIG); obj[last] = v;
+}
+
+function buildDp(){
+  const secs = [
+    {title:"Câmera", fields:[
+      ["camera.fov", 30, 90, 1],
+      ["camera.minDistance", 20, 200, 1],
+      ["camera.maxDistance", 50, 400, 1],
+      ["camera.flyToSector", 30, 200, 1],
+      ["camera.flyToAsset", 20, 150, 1],
+      ["camera.assetFocusDistance", 5, 50, 1],
+      ["camera.autoRotateInterval", 3000, 30000, 1000],
+    ]},
+    {title:"Layout", fields:[
+      ["layout.sectorWidth", 10, 60, 1],
+      ["layout.sectorDepth", 10, 60, 1],
+      ["layout.sectorSpacingX", 10, 60, 1],
+      ["layout.sectorZ", -40, 40, 1],
+      ["layout.equipSpacingX", 2, 15, 0.5],
+      ["layout.equipSpacingZ", 2, 15, 0.5],
+      ["layout.equipCols", 1, 10, 1],
+      ["layout.equipRotationDeg", 0, 360, 1],
+    ]},
+    {title:"Etiquetas", fields:[
+      ["labels.fontScale", 0.4, 2.5, 0.05],
+      ["labels.fridgeHeight", 2, 15, 0.5],
+      ["labels.tapHeight", 2, 15, 0.5],
+      ["labels.heightOffset", -5, 5, 0.1],
+    ]},
+    {title:"Performance", fields:[
+      ["perf.targetFPS", 15, 60, 5],
+    ]},
+  ];
+
+  const body = $("dp-body");
+  body.innerHTML = secs.map(s => `
+    <div class="dp-section">
+      <h4>${s.title}</h4>
+      ${s.fields.map(([path, min, max, step]) => `
+        <div class="dp-item">
+          <label for="dp-${path}">
+            <span>${path.split('.').pop()}${REBUILD_KEYS.has(path) ? '<span class="dp-rebuild-badge">rebuild</span>' : ''}</span>
+            <b id="dp-val-${path}">${getCfg(path)}</b>
+          </label>
+          <input type="range" id="dp-${path}" min="${min}" max="${max}" step="${step}" value="${getCfg(path)}">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  secs.forEach(s => s.fields.forEach(([path, min, max, step]) => {
+    const el = $(`dp-${path}`);
+    if(!el) return;
+    el.oninput = () => {
+      const v = parseFloat(el.value);
+      setCfg(path, v);
+      $(`dp-val-${path}`).textContent = v;
+
+      if(path === "labels.fontScale") applyLabelStyle();
+      if(path === "camera.fov"){ camera.fov = v; camera.updateProjectionMatrix(); }
+
+      if(REBUILD_KEYS.has(path)){
+        clearTimeout(window._dpRebuildTimer);
+        window._dpRebuildTimer = setTimeout(() => {
+          SEC = generateSectors();
+          buildStatic();
+          if(lastColunas) buildScene(lastColunas);
+        }, 300);
+      }
+    };
+  }));
+}
+
+function toggleDp(){ $("dp-panel").classList.toggle("open"); }
+$("dp-toggle").onclick = toggleDp;
+$("dp-close").onclick = toggleDp;
+
+buildStatic();
+applyLabelStyle();
+buildDp();
+onResize();
+renderRequisicoes(null);
+startReqAutoScroll();
+animate(performance.now());
+startAutoRotation();
+fetchData();
+</script>
+</body>
+</html>

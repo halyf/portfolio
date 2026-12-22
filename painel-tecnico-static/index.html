@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Produção dos Técnicos - Oficina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{
+  --bg:#e8ecef;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --ink:#0f172a;
+  --mut:#64748b;
+  --line:#e2e8f0;
+  --accent:#2563eb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body{display:flex;flex-direction:column;padding:10px;gap:10px}
+
+header{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:14px 20px;
+  position:relative;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+.title-block{display:flex;flex-direction:column;gap:2px;min-width:0}
+.title-block h1{font-family:"Barlow Condensed",Inter,sans-serif;font-size:1.7rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;color:var(--ink);line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-block .sub{font-family:"Barlow Condensed",Inter,sans-serif;font-size:.85rem;color:var(--mut);
+  font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-top:2px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.meta-badge{background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:6px 14px;font-family:"Barlow Condensed",Inter,sans-serif;
+  font-size:.95rem;text-transform:uppercase;letter-spacing:1px;color:var(--mut);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.meta-badge b{color:var(--ink);font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+#dashboard{flex:1;display:grid;gap:12px;min-height:0;overflow:hidden;
+  width:100%;max-width:1800px;margin:0 auto;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  grid-template-rows:repeat(2, minmax(0, 1fr))}
+.empty{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;
+  color:var(--mut);font-family:"Barlow Condensed",Inter,sans-serif;font-size:1.4rem;
+  text-transform:uppercase;letter-spacing:1px;
+  background:var(--surface);
+  border:2px dashed var(--line);border-radius:8px;padding:40px;text-align:center}
+
+.card{container-type:size;container-name:card;
+  background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;
+  padding:20px 18px 14px;position:relative;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);
+  min-height:0;min-width:0;overflow:hidden}
+
+.card-head{display:flex;align-items:center;gap:14px;min-width:0;flex-shrink:0}
+.photo{width:96px;height:96px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2);
+  overflow:hidden;flex-shrink:0;position:relative}
+.photo .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;
+  font-size:2rem;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:block}
+
+.card-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.card-name{font-family:"Barlow Condensed",Inter,sans-serif;font-size:2.8rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05}
+.card-role{font-family:"Barlow Condensed",Inter,sans-serif;font-size:1.05rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;color:var(--accent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;flex-shrink:0}
+.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;
+  padding:8px 6px;text-align:center;min-width:0;overflow:hidden}
+.kpi b{display:block;font-family:"Barlow Condensed",Inter,sans-serif;font-size:2.3rem;
+  color:var(--ink);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:1.15rem;color:var(--mut);text-transform:uppercase;
+  letter-spacing:.6px;font-weight:700;margin-top:5px;font-family:"Barlow Condensed",Inter,sans-serif;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.goal-row{
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:12px 14px 10px;
+  display:flex;flex-direction:column;gap:8px;
+  min-width:0;flex-shrink:0;
+  margin-top:auto;
+}
+.goal-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-family:"Barlow Condensed",Inter,sans-serif;
+  font-size:1rem;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--mut);font-weight:700}
+.goal-head .goal-title{color:var(--ink);font-weight:800;letter-spacing:1px}
+/* Total de serviços concluídos no mês */
+.card{border-top:4px solid var(--accent)}
+.kpi-row.etapas .kpi span{font-size:1.05rem}
+.total-row{align-items:center;justify-content:center;text-align:center;flex:1;margin-top:auto;gap:4px}
+.total-row .goal-head{justify-content:center}
+.total-value{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;
+  font-size:5.5rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.total-sub{font-family:"Barlow Condensed",Inter,sans-serif;font-size:.95rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+
+@container card (max-height: 420px){
+  .card{padding:16px 14px 10px;gap:8px}
+  .photo{width:80px;height:80px}
+  .photo .initials{font-size:1.6rem}
+  .card-name{font-size:2.2rem}
+  .card-role{font-size:.9rem}
+  .kpi{padding:6px 5px}
+  .kpi b{font-size:1.8rem}
+  .kpi span{font-size:1rem;margin-top:3px}
+  .total-value{font-size:4rem}
+  .kpi-row.etapas .kpi span{font-size:.95rem}
+}
+@container card (max-height: 340px){
+  .card{padding:12px 10px 8px;gap:6px}
+  .photo{width:64px;height:64px}
+  .photo .initials{font-size:1.2rem}
+  .card-name{font-size:1.7rem}
+  .card-role{font-size:.75rem}
+  .kpi{padding:5px 4px}
+  .kpi b{font-size:1.4rem}
+  .kpi span{font-size:.9rem;margin-top:2px}
+  .total-value{font-size:3rem}
+  .total-sub{font-size:.75rem}
+  .kpi-row.etapas .kpi span{font-size:.8rem}
+}
+@container card (max-height: 260px){
+  .card{padding:9px 8px 6px;gap:4px}
+  .photo{width:48px;height:48px}
+  .photo .initials{font-size:.95rem}
+  .card-name{font-size:1.3rem}
+  .card-role{font-size:.62rem}
+  .kpi b{font-size:1.05rem}
+  .kpi span{font-size:.75rem;margin-top:2px}
+  .total-value{font-size:2.2rem}
+  .total-sub{font-size:.6rem}
+  .kpi-row.etapas .kpi span{font-size:.65rem}
+}
+
+#offline{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  background:#ef4444;color:#fff;padding:10px 24px;border-radius:99px;
+  font-weight:700;font-size:1rem;z-index:100;
+  box-shadow:0 6px 20px rgba(239,68,68,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.85}50%{opacity:1}}
+
+@media(max-width:700px){
+  body{padding:6px;gap:6px}
+  header{padding:8px 12px;flex-direction:column;align-items:stretch;gap:6px}
+  .title-block h1{font-size:1.1rem;white-space:normal}
+  .title-block .sub{display:none}
+  .badges{justify-content:flex-start;gap:5px}
+  .meta-badge{padding:4px 8px;font-size:.7rem}
+  .meta-badge b{font-size:.9rem}
+  #dashboard{gap:6px}
+}
+</style>
+<script>window.EMBEDDED_PAINEL_TECNICOS={"gerado_em":"18/12/2026 09:08:44","intervalo_ms":10000,"online":true,"tecnicos":[{"andamento":0,"custo_medio":0.0,"disponivel":0,"etapas":[{"concluidas":0,"etapa":"TRIAGEM","hoje":0,"label":"Triagem"}],"funcao":"Líder","key":"TECNICO-01","nome":"Técnico 01","photo_candidates":["tecnico-01.jpg"],"realizado_hoje":0,"total_servicos":0},{"andamento":0,"custo_medio":306.68,"disponivel":0,"etapas":[{"concluidas":89,"etapa":"LAVAGEM","hoje":0,"label":"Lavagem"}],"funcao":"Lavador","key":"TECNICO-02","nome":"Técnico 02","photo_candidates":["tecnico-02.jpg"],"realizado_hoje":0,"total_servicos":89},{"andamento":2,"custo_medio":329.2,"disponivel":2,"etapas":[{"concluidas":60,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"}],"funcao":"Auxiliar","key":"TECNICO-03","nome":"Técnico 03","photo_candidates":["tecnico-03.jpg"],"realizado_hoje":0,"total_servicos":60},{"andamento":16,"custo_medio":400.35,"disponivel":16,"etapas":[{"concluidas":46,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"},{"concluidas":19,"etapa":"DESCARTE","hoje":0,"label":"Descarte"}],"funcao":"Auxiliar","key":"TECNICO-04","nome":"Técnico 04","photo_candidates":["tecnico-04.jpg"],"realizado_hoje":0,"total_servicos":65},{"andamento":0,"custo_medio":316.79,"disponivel":0,"etapas":[{"concluidas":151,"etapa":"TRIAGEM","hoje":0,"label":"Triagem"}],"funcao":"Líder","key":"TECNICO-05","nome":"Técnico 05","photo_candidates":["tecnico-05.jpg"],"realizado_hoje":0,"total_servicos":151},{"andamento":7,"custo_medio":293.17,"disponivel":7,"etapas":[{"concluidas":13,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"}],"funcao":"Auxiliar","key":"TECNICO-06","nome":"Técnico 06","photo_candidates":["tecnico-06.jpg"],"realizado_hoje":0,"total_servicos":13},{"andamento":0,"custo_medio":367.86,"disponivel":0,"etapas":[{"concluidas":116,"etapa":"PINTURA","hoje":0,"label":"Pintura"}],"funcao":"Pintor","key":"TECNICO-07","nome":"Técnico 07","photo_candidates":["tecnico-07.jpg"],"realizado_hoje":0,"total_servicos":116},{"andamento":0,"custo_medio":633.98,"disponivel":0,"etapas":[{"concluidas":0,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"},{"concluidas":15,"etapa":"REFRIGERAÇÃO","hoje":0,"label":"Refrigeração"}],"funcao":"Técnico","key":"TECNICO-08","nome":"Técnico 08","photo_candidates":["tecnico-08.jpg"],"realizado_hoje":0,"total_servicos":15},{"andamento":2,"custo_medio":939.6,"disponivel":2,"etapas":[{"concluidas":11,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"},{"concluidas":3,"etapa":"REFRIGERAÇÃO","hoje":0,"label":"Refrigeração"}],"funcao":"Técnico","key":"TECNICO-09","nome":"Técnico 09","photo_candidates":["tecnico-09.jpg"],"realizado_hoje":0,"total_servicos":14},{"andamento":1,"custo_medio":1359.62,"disponivel":1,"etapas":[{"concluidas":0,"etapa":"MONTAGEM","hoje":0,"label":"Montagem"},{"concluidas":5,"etapa":"REFRIGERAÇÃO","hoje":0,"label":"Refrigeração"}],"funcao":"Técnico","key":"TECNICO-10","nome":"Técnico 10","photo_candidates":["tecnico-10.jpg"],"realizado_hoje":0,"total_servicos":5}]};</script>
+</head>
+<body>
+
+<div id="offline">⚠ Sem conexão</div>
+
+<header>
+  <div class="title-block">
+    <h1>Serviços Realizados · Equipe Técnica</h1>
+    <div class="sub">Oficina em tempo real</div>
+  </div>
+  <div class="badges">
+    <div class="meta-badge">Equipe <b id="team-count">0</b></div>
+    <div class="meta-badge" id="page-badge" style="display:none">Tela <b id="page-indicator">1 / 1</b></div>
+  </div>
+</header>
+
+<div id="dashboard"></div>
+
+<script>
+
+// Tenta impedir que a tela apague enquanto este painel estiver visível.
+// O suporte depende do navegador e da versão do Samsung Tizen.
+let screenWakeLock = null;
+let wakeLockRequestInProgress = false;
+
+async function manterTelaAtiva() {
+  if (!("wakeLock" in navigator)) {
+    console.warn("[painel-técnico] Este navegador não oferece suporte à Screen Wake Lock API.");
+    return;
+  }
+
+  if (document.visibilityState !== "visible" || screenWakeLock || wakeLockRequestInProgress) {
+    return;
+  }
+
+  wakeLockRequestInProgress = true;
+
+  try {
+    screenWakeLock = await navigator.wakeLock.request("screen");
+
+    screenWakeLock.addEventListener("release", () => {
+      screenWakeLock = null;
+      console.info("[painel-técnico] Bloqueio de tela liberado pelo navegador.");
+    });
+
+    console.info("[painel-técnico] Solicitação para manter a tela ativa realizada.");
+  } catch (error) {
+    screenWakeLock = null;
+    console.warn("[painel-técnico] Não foi possível manter a tela ativa:", error);
+  } finally {
+    wakeLockRequestInProgress = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") manterTelaAtiva();
+});
+window.addEventListener("pageshow", manterTelaAtiva);
+window.addEventListener("focus", manterTelaAtiva);
+
+const REFRESH_MS = 10000;
+const PAGE_SIZE  = 6;
+const ROTATE_MS  = 30000;
+const $ = id => document.getElementById(id);
+let pollTimer   = null;
+let rotateTimer = null;
+let allTechs    = [];
+let currentPage = 0;
+
+const FUNCOES_OCULTAS = ["LIDER", "CONFERENTE"];
+
+function _normalize(s){
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+}
+
+function _funcaoOculta(funcao){
+  const n = _normalize(funcao);
+  return FUNCOES_OCULTAS.some(f => n.includes(f));
+}
+
+function titleCase(s){
+  s = String(s || '').trim();
+  if(!s) return '';
+  return s.toLowerCase().split(/\s+/)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+function formatCusto(num){
+  const v = Number(num) || 0;
+  const fixed = v.toFixed(2);
+  const [intPart, decPart] = fixed.split(".");
+  const intFmt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `R$ ${intFmt},${decPart}`;
+}
+
+/* Ordena por cargo (alfabético), depois por nome dentro do cargo */
+function ordenarPorCargo(techs){
+  return techs.slice().sort((a, b) => {
+    const fa = (a.funcao || '').trim().toUpperCase();
+    const fb = (b.funcao || '').trim().toUpperCase();
+    if (fa !== fb) return fa.localeCompare(fb, 'pt-BR');
+    return (a.nome || '').localeCompare(b.nome || '', 'pt-BR');
+  });
+}
+
+function render(techs){
+  const dash = $('dashboard');
+
+  if(!techs || techs.length === 0){
+    dash.innerHTML = '<div class="empty">Nenhum colaborador com serviços no mês</div>';
+    return;
+  }
+
+  dash.innerHTML = techs.map(t => {
+    const realizadoHoje = t.realizado_hoje ?? 0;
+    const andamento     = t.andamento      ?? 0;
+    const custoMedio    = t.custo_medio    ?? 0;
+    const totalServicos = t.total_servicos ?? 0;
+    const etapas        = Array.isArray(t.etapas) ? t.etapas : [];
+
+    const displayName= titleCase(t.nome);
+    const funcao     = (t.funcao || '').trim();
+    const initials = String(t.nome || '').match(/\d+/)?.[0] ? `T${String(t.nome || '').match(/\d+/)[0]}` : 'T';
+    const numero = String(t.key || '').replace(/\D/g, '').padStart(2, '0') || '01';
+    const candidates = [`tecnico-${numero}.jpg`];
+    const firstSrc   = candidates[0] || "";
+
+    /* Um card por etapa em que o técnico atua (serviços concluídos no mês) */
+    const cols = Math.min(Math.max(etapas.length, 1), 4);
+    const blocoEtapas = etapas.length ? `
+        <div class="kpi-row etapas" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">
+          ${etapas.map(e => `<div class="kpi"><b>${e.concluidas ?? 0}</b><span>${e.label || e.etapa}</span></div>`).join('')}
+        </div>` : '';
+
+    const blocoIndicadores = `
+        <div class="kpi-row">
+          <div class="kpi"><b>${andamento}</b><span>Em Andamento</span></div>
+          <div class="kpi"><b>${realizadoHoje}</b><span>Liberados hoje</span></div>
+          <div class="kpi"><b>${formatCusto(custoMedio)}</b><span>Custo Médio</span></div>
+        </div>
+
+        ${blocoEtapas}
+
+        <div class="goal-row total-row">
+          <div class="goal-head"><span class="goal-title">Total de Serviços</span></div>
+          <div class="total-value">${totalServicos}</div>
+        </div>`;
+
+    return `
+      <div class="card" data-funcao="${funcao}">
+        <div class="card-head">
+          <div class="photo" data-photo='${JSON.stringify(candidates).replace(/'/g, "&#39;")}'>
+            <span class="initials">${initials || '—'}</span>
+            <img src="fotos/${firstSrc}" alt="Foto de ${displayName}">
+          </div>
+          <div class="card-info">
+            <div class="card-name">${displayName}</div>
+            ${funcao ? `<div class="card-role">${funcao}</div>` : ''}
+          </div>
+        </div>
+
+        ${blocoIndicadores}
+      </div>
+    `;
+  }).join('');
+
+  dash.querySelectorAll('.photo').forEach(el => {
+    let candidates = [];
+    try { candidates = JSON.parse(el.dataset.photo || '[]'); } catch {}
+    const img = el.querySelector('img');
+    if(!img) return;
+    let idx = 0;
+    img.onerror = () => {
+      idx++;
+      if(idx < candidates.length){
+        img.src = `fotos/${candidates[idx]}`;
+      } else {
+        img.style.display = 'none';
+      }
+    };
+  });
+}
+
+function renderCurrentPage(){
+  const totalPages = Math.max(1, Math.ceil(allTechs.length / PAGE_SIZE));
+  if (currentPage >= totalPages) currentPage = 0;
+  const start = currentPage * PAGE_SIZE;
+  const pageTechs = allTechs.slice(start, start + PAGE_SIZE);
+  render(pageTechs);
+
+  const badge = $('page-badge');
+  const ind   = $('page-indicator');
+  if (badge && ind) {
+    if (totalPages > 1) {
+      ind.textContent = `${currentPage + 1} / ${totalPages}`;
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+}
+
+function startRotation(){
+  if (rotateTimer) return;
+  rotateTimer = setInterval(() => {
+    const totalPages = Math.ceil(allTechs.length / PAGE_SIZE);
+    if (totalPages <= 1) return;
+    currentPage = (currentPage + 1) % totalPages;
+    renderCurrentPage();
+  }, ROTATE_MS);
+}
+
+async function load(){
+  const data = window.EMBEDDED_PAINEL_TECNICOS;
+  $('offline').style.display = data.online ? 'none' : 'block';
+  const filtered = (data.tecnicos || []).filter(t => !_funcaoOculta(t.funcao));
+  allTechs = ordenarPorCargo(filtered);
+  $('team-count').textContent = allTechs.length;
+  renderCurrentPage();
+  startRotation();
+}
+
+load();
+
+
+</script>
+</body>
+</html>

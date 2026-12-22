@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d12">
+  <title>Halyf Soares — Portfólio de Projetos</title>
+  <meta name="description" content="Portfólio de Halyf Soares em Engenharia de Dados, Business Intelligence e integração de sistemas.">
+  <meta property="og:title" content="Halyf Soares — Engenharia de Dados">
+  <meta property="og:description" content="Projetos em Engenharia de Dados, Business Intelligence, aplicações Android e integração SAP.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/halyf-profile.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Ir para o início">Halyf Soares</a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a class="active" href="#inicio">Início</a>
+      <a href="#experiencia">Experiência</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#formacao">Formação</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="inicio">
+      <div class="hero-inner">
+        <p class="eyebrow">Portfólio de Projetos</p>
+        <h1>Transformo dados operacionais em soluções confiáveis para decisão.</h1>
+        <p class="hero-summary">Atuo com pipelines de dados, Business Intelligence e integração de sistemas. Minha stack inclui Python, SQL, Power BI, Prefect, DuckDB, MinIO e SAP.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#projetos">Ver projetos</a>
+          <a class="button button-secondary" href="https://github.com/halyf" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="button button-secondary" href="https://linkedin.com/in/halyfsoares" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="button button-secondary" href="mailto:halyfsoares@gmail.com">Contato</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-section" id="projetos">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Projetos</p>
+          <h2>Projetos de Dados e Tecnologias</h2>
+        </div>
+        <p class="project-count"><strong id="project-count">0</strong> projetos</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrar projetos">
+        <button class="filter active" type="button" data-filter="todos">Todos</button>
+        <button class="filter" type="button" data-filter="dados">Dados</button>
+        <button class="filter" type="button" data-filter="sap">SAP / Web</button>
+        <button class="filter" type="button" data-filter="mobile">Mobile</button>
+      </div>
+
+      <div class="project-list">
+        <article class="project-card" data-category="dados"
+          data-number="01" data-title="Performance de Equipamentos" data-type="Business Intelligence"
+          data-problem="Dados operacionais do parque de equipamentos e vendas estavam distribuídos em arquivos e bases diferentes."
+          data-solution="Criei um fluxo ETL com Python e Pandas, consolidei dados no MySQL e desenvolvi indicadores no Power BI com DAX."
+          data-role="Responsável pela organização dos dados, pelos scripts de atualização, pela modelagem analítica e pelos dashboards."
+          data-result="O projeto entrega uma visão integrada de parque instalado, cobertura, Venda Zero e reincidência. Métricas de impacto não foram fornecidas."
+          data-tech="Power BI|DAX|Python|Pandas|MySQL|SAP|Excel"
+          data-feature="Visão executiva de parque e cobertura|Gestão de Venda Zero e semáforo|Reincidência de ativos|Ranking por gerência e coordenador|Rotina ETL"
+          data-power-flow="true">
+          <div class="project-visual">
+            <img src="performance-de-equipamentos/assets/screenshots/01-overview-mercado.jpg" alt="Dashboard de Performance de Equipamentos" loading="lazy">
+          </div>
+          <div class="project-info">
+            <p class="project-meta">01 · Business Intelligence</p>
+            <h3>Performance de Equipamentos</h3>
+            <p>Análise do parque instalado, produtividade comercial e indicadores de Venda Zero.</p>
+            <div class="tags" aria-label="Tecnologias">
+              <span>Power BI</span><span>DAX</span><span>Python</span><span>MySQL</span>
+            </div>
+            <button class="details-button" type="button" aria-label="Ver detalhes de Performance de Equipamentos">Ver projeto</button>
+          </div>
+        </article>
+
+        <article class="project-card" data-category="dados"
+          data-number="02" data-title="Data Lake" data-type="Engenharia de Dados"
+          data-problem="Dados operacionais da AoFrio precisavam ser ingeridos, organizados e disponibilizados de forma rastreável."
+          data-solution="Implementei uma arquitetura Medallion em Bronze, Silver e Gold, com ingestão por API, orquestração e dashboard operacional."
+          data-role="Responsável pela arquitetura, pelos fluxos de ingestão e transformação, pela camada analítica e pela interface de consulta."
+          data-result="A solução disponibiliza dados organizados em camadas e um dashboard estático. Métricas de impacto não foram fornecidas."
+          data-tech="Python|Prefect|MinIO|Parquet|DuckDB|JavaScript"
+          data-feature="Arquitetura Medallion|Orquestração em fluxos|Dashboard operacional|Camadas Bronze, Silver e Gold"
+          data-live-lake="aofrio-data-lake-static/index.html"
+          data-preview="assets/aofrio-dashboard-real.png">
+          <div class="project-visual">
+            <img src="assets/aofrio-dashboard-cover.png" alt="Primeira tela do dashboard do Data Lake" loading="lazy">
+          </div>
+          <div class="project-info">
+            <p class="project-meta">02 · Engenharia de Dados</p>
+            <h3>Data Lake</h3>
+            <p>Arquitetura Medallion para ingestão, transformação e visualização de dados operacionais.</p>
+            <div class="tags" aria-label="Tecnologias">
+              <span>Python</span><span>Prefect</span><span>DuckDB</span><span>MinIO</span>
+            </div>
+            <button class="details-button" type="button" aria-label="Ver detalhes do Data Lake">Ver projeto</button>
+          </div>
+        </article>
+
+        <article class="project-card" data-category="mobile"
+          data-number="03" data-title="ConnectGEM" data-type="Aplicativo Android"
+          data-problem="Era necessário capturar e organizar dados de equipamentos por Bluetooth para envio à plataforma AoFrio."
+          data-solution="Desenvolvi a interface Android, os fluxos nativos e a integração com o TrackSDK fornecido pela AoFrio."
+          data-role="Responsável pelo desenvolvimento Android, pela integração Bluetooth e pelo fluxo de ativação, varredura e envio."
+          data-result="O aplicativo disponível no projeto demonstra o fluxo de rastreamento e estados dos equipamentos. Métricas de uso não foram fornecidas."
+          data-tech="Kotlin|Android SDK|Hilt|Coroutines|Room|TrackSDK"
+          data-feature="Rastreamento Bluetooth|Monitoramento de estados|Gestão de coolers|Envio à plataforma AoFrio"
+          data-preview="assets/connectgem-demo-poster.jpg"
+          data-video="assets/connectgem-demo-web.mp4">
+          <div class="project-visual mobile-visual">
+            <img src="assets/android-phone-frame.png" alt="Aplicativo ConnectGEM" loading="lazy">
+          </div>
+          <div class="project-info">
+            <p class="project-meta">03 · Aplicativo Android</p>
+            <h3>ConnectGEM</h3>
+            <p>Rastreio de equipamentos por Bluetooth com integração ao TrackSDK da AoFrio.</p>
+            <div class="tags" aria-label="Tecnologias">
+              <span>Kotlin</span><span>Android</span><span>Bluetooth</span><span>TrackSDK</span>
+            </div>
+            <button class="details-button" type="button" aria-label="Ver detalhes do ConnectGEM">Ver projeto</button>
+          </div>
+        </article>
+
+        <article class="project-card" data-category="sap"
+          data-number="04" data-title="Painéis da Oficina" data-type="Backend SAP + Frontend Web"
+          data-problem="A operação da oficina precisava visualizar etapas, produção e indicadores a partir dos dados disponíveis no SAP."
+          data-solution="Implementei APIs Flask, integração com serviços SAP, cache persistente e dois frontends para operação visual e acompanhamento técnico."
+          data-role="Responsável pela integração, pelo processamento dos indicadores, pelo cache e pelas interfaces dos painéis."
+          data-result="O projeto disponibiliza um painel 3D da oficina e um painel de produção por técnico. Métricas de impacto não foram fornecidas."
+          data-tech="Python|Flask|SAP REST|Pandas|HTML/CSS/JavaScript|Three.js"
+          data-feature="Integração com APIs SAP|Painel 3D por etapa|Produção por técnico|Cache persistente|Atualização por polling"
+          data-live-office="painel-oficina-static/index.html?v=distribution-20261222"
+          data-live-team="painel-tecnico-static/index.html">
+          <div class="project-visual workshop-visual">
+            <div class="workshop-preview">
+              <figure><img src="assets/painel-oficina-static-cover.png" alt="Painel 3D da oficina" loading="lazy"><figcaption>Oficina</figcaption></figure>
+              <figure><img src="assets/painel-tecnico-static-cover.png" alt="Painel dos técnicos" loading="lazy"><figcaption>Técnicos</figcaption></figure>
+            </div>
+          </div>
+          <div class="project-info">
+            <p class="project-meta">04 · Backend SAP + Frontend Web</p>
+            <h3>Painéis da Oficina</h3>
+            <p>Integração SAP, operação visual em 3D e acompanhamento da produção dos técnicos.</p>
+            <div class="tags" aria-label="Tecnologias">
+              <span>Flask</span><span>SAP REST</span><span>Three.js</span><span>Dashboard</span>
+            </div>
+            <button class="details-button" type="button" aria-label="Ver detalhes dos Painéis da Oficina">Ver projeto</button>
+          </div>
+        </article>
+
+        <article class="project-card" data-category="dados"
+          data-number="05" data-title="Market Dashboard" data-type="Dashboard de Mercado"
+          data-problem="Era necessário acompanhar diferentes mercados e consolidar sinais técnicos de forma visual."
+          data-solution="Desenvolvi um dashboard web para índices dos EUA, ações da B3 e criptomoedas, com indicadores técnicos, termômetro de mercado e calendário econômico."
+          data-role="Responsável pelo front-end, pela leitura dos dados, pelo cálculo dos indicadores e pela apresentação dos resultados."
+          data-result="O projeto acompanha ativos dos três mercados e aplica cinco estratégias técnicas para gerar confluência e sinais de compra, venda ou neutro."
+          data-tech="HTML|CSS|JavaScript|Supabase|PostgreSQL|Deno|TypeScript"
+          data-feature="36 ativos monitorados|Cinco indicadores técnicos|Termômetro por mercado|Calendário econômico|Gráfico detalhado por ativo"
+          data-market="true"
+          data-repository="https://github.com/halyf/market-dashboard">
+          <div class="project-visual">
+            <img src="assets/market-dashboard/01-visao-geral-eua.png" alt="Visão geral do Market Dashboard" loading="lazy">
+          </div>
+          <div class="project-info">
+            <p class="project-meta">05 · Dashboard de Mercado</p>
+            <h3>Market Dashboard</h3>
+            <p>Monitoramento visual de índices, ações da B3 e criptomoedas com indicadores técnicos.</p>
+            <div class="tags" aria-label="Tecnologias">
+              <span>JavaScript</span><span>Supabase</span><span>PostgreSQL</span><span>HTML/CSS</span>
+            </div>
+            <button class="details-button" type="button" aria-label="Ver detalhes do Market Dashboard">Ver projeto</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="experience-section" id="experiencia">
+      <div class="section-heading dark-heading">
+        <div>
+          <p class="section-kicker">Experiência</p>
+          <h2>Minha atuação profissional</h2>
+        </div>
+      </div>
+      <div class="experience-list">
+        <article class="company-card">
+          <div class="company-heading">
+            <p class="company-period">2024 — atual</p>
+            <h3>Brasal Refrigerantes</h3>
+            <figure class="company-facade">
+              <img src="assets/brasal_fachada.jpg" alt="Fachada da Brasal Refrigerantes" loading="lazy">
+            </figure>
+          </div>
+          <div class="role-list">
+            <section>
+              <p class="role-period">Outubro de 2026 — atual</p>
+              <h4>Analista de Projetos</h4>
+              <p>Arquitetura de Data Lake em Bronze, Silver e Gold; ingestão por APIs; orquestração de processos; desenvolvimento Android e integrações operacionais.</p>
+            </section>
+            <section>
+              <p class="role-period">Fevereiro de 2025 — outubro de 2026</p>
+              <h4>Analista em Gestão de Equipamentos Pleno</h4>
+              <p>Pipelines ETL em Python e SQL, modelagem dimensional, bases analíticas, Power BI e automação da gestão de equipamentos e comodatos.</p>
+            </section>
+            <section>
+              <p class="role-period">Janeiro de 2024 — fevereiro de 2025</p>
+              <h4>Analista em Gestão de Equipamentos Júnior</h4>
+              <p>Consultas SQL, rotinas Python, automações com Excel e Power Query e criação de dashboards para operação e rastreabilidade.</p>
+            </section>
+          </div>
+        </article>
+
+        <article class="company-card">
+          <div class="company-heading">
+            <p class="company-period">2021 — 2024</p>
+            <h3>Kyoto Toyota</h3>
+            <figure class="company-facade">
+              <img src="assets/Fachada_toyota.jpg" alt="Fachada da Kyoto Toyota" loading="lazy">
+            </figure>
+          </div>
+          <div class="role-list">
+            <section>
+              <p class="role-period">Setembro de 2023 — janeiro de 2024</p>
+              <h4>Analista Regional de Vendas</h4>
+              <p>Acompanhamento de Market Share, metas regionais, DRE e produtividade comercial para apresentações gerenciais.</p>
+            </section>
+            <section>
+              <p class="role-period">Agosto de 2022 — setembro de 2023</p>
+              <h4>Analista Administrativo de Vendas Pleno</h4>
+              <p>Controles financeiros e administrativos, faturamento, contas a receber, conciliações e análise de margem e estoque no Excel.</p>
+            </section>
+            <section>
+              <p class="role-period">Novembro de 2021 — agosto de 2022</p>
+              <h4>Líder Kaizen</h4>
+              <p>Melhoria contínua com Kaizen, Lean Manufacturing e PDCA; padronização, auditorias, qualidade e planos de ação.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="education-section" id="formacao">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Formação</p>
+          <h2>Diplomas e certificações</h2>
+        </div>
+      </div>
+      <div class="diploma-grid">
+        <article class="diploma-card"><img src="diplomas/engenharia-dados.png" alt="Diploma de Engenharia de Dados" loading="lazy"><div><p>2026 — 2026</p><h3>Engenharia de Dados</h3><span>Pós-graduação · Anhanguera</span></div></article>
+        <article class="diploma-card"><img src="diplomas/engenharia-civil.png" alt="Diploma de Engenharia Civil" loading="lazy"><div><p>2017 — 2023</p><h3>Engenharia Civil</h3><span>Bacharelado · Anhanguera</span></div></article>
+        <article class="diploma-card"><img src="diplomas/gestao-projetos.png" alt="Certificado de Gestão de Projetos" loading="lazy"><div><p>Certificação</p><h3>Gestão de Projetos</h3><span>120 horas · Anhanguera</span></div></article>
+        <article class="diploma-card"><img src="diplomas/power-bi-xperiun.png" alt="Certificado Microsoft Power BI" loading="lazy"><div><p>2023</p><h3>Microsoft Power BI</h3><span>Xperiun · 30 horas</span></div></article>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contato">
+      <div>
+        <p class="section-kicker">Contato</p>
+        <h2>Vamos conversar sobre dados e tecnologia.</h2>
+      </div>
+      <div class="contact-actions">
+        <a class="button button-primary" href="mailto:halyfsoares@gmail.com">Enviar e-mail</a>
+        <a class="button button-secondary" href="https://linkedin.com/in/halyfsoares" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="button button-secondary" href="https://github.com/halyf" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Halyf Soares</p>
+    <p>Portfólio de Engenharia de Dados</p>
+  </footer>
+
+  <dialog class="project-modal" id="project-modal" aria-labelledby="modal-title">
+    <button class="modal-close" type="button" aria-label="Fechar detalhes">×</button>
+    <div class="modal-content">
+      <p class="modal-type"><span id="modal-number">01</span><span id="modal-type">Engenharia de Dados</span></p>
+      <h2 id="modal-title">Projeto</h2>
+      <div class="modal-story">
+        <section><h3>Problema</h3><p id="modal-problem"></p></section>
+        <section><h3>Solução</h3><p id="modal-solution"></p></section>
+        <section><h3>Meu papel</h3><p id="modal-role"></p></section>
+        <section><h3>Resultado</h3><p id="modal-result"></p></section>
+      </div>
+      <div id="modal-experience" class="modal-experience"></div>
+      <div class="modal-columns">
+        <section><h3>Tecnologias</h3><div class="modal-tags" id="modal-tech"></div></section>
+        <section><h3>Principais recursos</h3><ul id="modal-features"></ul></section>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
